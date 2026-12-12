@@ -5807,6 +5807,120 @@
         "x-stability": "stable"
       }
     },
+    "/v1/bluesky/post/comments": {
+      "get": {
+        "operationId": "bluesky_post_comments",
+        "summary": "Post › Comments",
+        "description": "Returns the replies to a Bluesky post in one list, up to 10 levels deep, each with its text, author, like and reply counts, its parent and its depth, so the thread can be rebuilt.\n\nUse it with a post URL to read the conversation under it; use post for the post itself.\n\n**10 credits** per call.",
+        "tags": [
+          "bluesky"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "Bluesky post URL (`https://bsky.app/profile/<handle>/post/<id>`).",
+            "schema": {
+              "type": "string",
+              "example": "https://bsky.app/profile/bsky.app/post/3n2mkgfb4tk2d"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off the answer, which is one page with no next page. A row with no date is kept.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "description": "Only rows published on or before this date: YYYY-MM-DD (that whole UTC day is included) or an ISO 8601 timestamp. Newer rows are left off the answer, which is one page with no next page. A row with no date is kept.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 300 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 300
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 10,
+        "x-group": "Post",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/CommentPage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
     "/v1/bluesky/search": {
       "get": {
         "operationId": "bluesky_search",
@@ -59122,6 +59236,122 @@
         "x-stability": "beta"
       }
     },
+    "/v1/linkedin/post/reposters": {
+      "get": {
+        "operationId": "linkedin_post_reposters",
+        "summary": "Post › Reposters",
+        "description": "Returns the members who reshared a LinkedIn post, 10 a page, each with name, profile URL, avatar and member URN.\n\nUse it to see who reshared a post, including when post/reposts comes back empty; a row names the member only, not the reshare.\n\n**50 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "Full URL of the LinkedIn post, as `/v1/linkedin/post/reposts` takes it.",
+            "schema": {
+              "type": "string",
+              "example": "https://www.linkedin.com/feed/update/urn:li:activity:7530575783996624896"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `pagination.next_cursor` of the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_pages",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50 (default 1). Walk up to this many pages in one call and return the rows from all of them.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 600 seconds old is served; this endpoint keeps copies for 3600 seconds, so a value up to 3600 can save a call. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 50,
+        "x-group": "Post",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfilePage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
     "/v1/linkedin/locations/search": {
       "get": {
         "operationId": "linkedin_locations_search",
@@ -59276,7 +59506,7 @@
             "name": "geocode",
             "in": "query",
             "required": false,
-            "description": "Comma-separated location ids from /v1/linkedin/search/location.",
+            "description": "Filter by location: a country name or ISO code (`Brazil`, `BR`), a city or region as LinkedIn names it (`São Paulo, Brazil`), or a geocode id from /v1/linkedin/search/location (`geocode`). Comma-separated for several, up to 10.",
             "schema": {
               "type": "string"
             }
@@ -61102,7 +61332,7 @@
             "name": "geocode",
             "in": "query",
             "required": false,
-            "description": "Comma-separated location ids from /v1/linkedin/search/location.",
+            "description": "Filter by location: a country name or ISO code (`Brazil`, `BR`), a city or region as LinkedIn names it (`São Paulo, Brazil`), or a geocode id from /v1/linkedin/search/location (`geocode`). Comma-separated for several, up to 10.",
             "schema": {
               "type": "string"
             }
@@ -62506,10 +62736,10 @@
             "name": "geocode_location",
             "in": "query",
             "required": false,
-            "description": "Filter by location, using a geocode id from /v1/linkedin/search/location (`geocode`).",
+            "description": "Filter by location: a country name or ISO code (`Brazil`, `BR`), a city or region as LinkedIn names it (`São Paulo, Brazil`), or a geocode id from /v1/linkedin/search/location (`geocode`). Comma-separated for several, up to 10.",
             "schema": {
               "type": "string",
-              "example": "103644278"
+              "example": "Brazil"
             }
           },
           {
@@ -66025,10 +66255,10 @@
             "name": "geocode",
             "in": "query",
             "required": false,
-            "description": "Filter by location, using a geocode id from /v1/linkedin/search/location.",
+            "description": "Filter by location: a country name or ISO code (`Brazil`, `BR`), a city or region as LinkedIn names it (`São Paulo, Brazil`), or a geocode id from /v1/linkedin/search/location (`geocode`). Comma-separated for several, up to 10.",
             "schema": {
               "type": "string",
-              "example": "103644278"
+              "example": "United States"
             }
           },
           {
@@ -88177,6 +88407,15 @@
             }
           },
           {
+            "name": "stop_at_id",
+            "in": "query",
+            "required": false,
+            "description": "The id (`post.id`) or URL (`post.url`) of the newest post you already hold. The page stops just before it: that post and everything after it are left off, `next_cursor` is not returned, and `pagination.stopped_at` is `known_id`. A pinned post never counts as the stop point. If it is not on this page the page is returned in full with its cursor, so keep walking. `pagination.stopped_at` is `end` when the list ran out first and `null` while there is more to walk. Sending it sets `sort=new` when you leave `sort` out, because only that order is newest first; another `sort` with it is a `400`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "include",
             "in": "query",
             "required": false,
@@ -89244,6 +89483,15 @@
             }
           },
           {
+            "name": "stop_at_id",
+            "in": "query",
+            "required": false,
+            "description": "The id (`post.id`) or URL (`post.url`) of the newest post you already hold. The page stops just before it: that post and everything after it are left off, `next_cursor` is not returned, and `pagination.stopped_at` is `known_id`. A pinned post never counts as the stop point. If it is not on this page the page is returned in full with its cursor, so keep walking. `pagination.stopped_at` is `end` when the list ran out first and `null` while there is more to walk. Sending it sets `sort=new` when you leave `sort` out, because only that order is newest first; another `sort` with it is a `400`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "since",
             "in": "query",
             "required": false,
@@ -90211,6 +90459,268 @@
           }
         },
         "x-stability": "beta"
+      }
+    },
+    "/v1/reddit/domain/posts": {
+      "get": {
+        "operationId": "reddit_domain_posts",
+        "summary": "Domain › Posts",
+        "description": "Returns the Reddit posts that link to a site, up to 25 a page, each with title, linked page, community, author, score, comment count and date.\n\nUse it to see where a brand, product or outlet is being shared on Reddit and by whom.\n\n**10 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "reddit"
+        ],
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "description": "The site, for example github.com, or any link to it. A reddit.com/domain/<site>/ link works too.",
+            "schema": {
+              "type": "string",
+              "example": "github.com"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "hot (default), new, top, rising or controversial.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hot",
+                "new",
+                "top",
+                "rising",
+                "controversial"
+              ]
+            }
+          },
+          {
+            "name": "timeframe",
+            "in": "query",
+            "required": false,
+            "description": "The window for sort=top: all, day (default), week, month or year. Sending it alone selects sort=top.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "day",
+                "week",
+                "month",
+                "year"
+              ]
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off each page. This list is not in date order, so the walk does not stop at the date: keep following `next_cursor`. A row with no date is kept.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "description": "Only rows published on or before this date: YYYY-MM-DD (that whole UTC day is included) or an ISO 8601 timestamp. Newer rows are left off each page and the walk does not stop, so older pages follow. A row with no date is kept.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_pages",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50 (default 1). Walk up to this many pages in one call and return the rows from all of them.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 600 seconds old is served; this endpoint keeps copies for 3600 seconds, so a value up to 3600 can save a call. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `pagination.next_cursor` from the previous page, sent back unchanged. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 10,
+        "x-group": "Domain",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PostPage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/reddit/users/search": {
+      "get": {
+        "operationId": "reddit_users_search",
+        "summary": "Users › Search",
+        "description": "Returns up to 25 Reddit accounts whose name matches a word, best match first, each with username, account id, avatar, karma and creation date.\n\nUse it to find accounts by name; call profile on a handle for its bio and post counts.\n\n**10 credits** per call.",
+        "tags": [
+          "reddit"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "A name or a word in names, for example spez or photography.",
+            "schema": {
+              "type": "string",
+              "example": "spez"
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 120 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 120
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 10,
+        "x-group": "Users",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfilePage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
       }
     },
     "/v1/redfin/search": {
@@ -111687,6 +112197,122 @@
         "x-stability": "stable"
       }
     },
+    "/v1/tiktok/search/locations": {
+      "get": {
+        "operationId": "tiktok_search_locations",
+        "summary": "Search › Locations",
+        "description": "Returns the places TikTok videos are tagged at that match a name, ten a page, each with its place id, category, address, coordinates, rating and tagged video count.\n\nUse it to find a place id for location/posts; deduplicate by place id when paging, as the order can change between calls.\n\n**10 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "tiktok"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "Place name to search, for example `Olympic Park` or `Seoul`.",
+            "schema": {
+              "type": "string",
+              "example": "Olympic Park"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Cursor from the previous response to fetch the next page of places.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_pages",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50 (default 1). Walk up to this many pages in one call and return the rows from all of them.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 120 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 120
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 10,
+        "x-group": "Search",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/tiktok/hashtag": {
       "get": {
         "operationId": "tiktok_hashtag",
@@ -113075,6 +113701,1375 @@
           }
         },
         "x-stability": "beta"
+      }
+    },
+    "/v1/tiktokshop/user/sales": {
+      "get": {
+        "operationId": "tiktokshop_user_sales",
+        "summary": "User › Sales",
+        "description": "Returns one TikTok creator's TikTok Shop sales: sales for 7, 30 and 90 days and lifetime, growth, units sold, sales per 1,000 views, price range and the products they promote.\n\nUse it to check a creator's selling record before a partnership; charged only when the creator has sales figures.\n\n**360 credits** per call.",
+        "tags": [
+          "tiktokshop"
+        ],
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "query",
+            "required": true,
+            "description": "The creator's TikTok handle, with or without the leading @.",
+            "schema": {
+              "type": "string",
+              "example": "lopeztips"
+            }
+          },
+          {
+            "name": "markets",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated TikTok Shop markets to read: US, GB, SG (up to 3). Default all three. The price does not change with the number of markets.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period_days",
+            "in": "query",
+            "required": false,
+            "description": "The period `units_sold`, `gpm_usd` and `previous_period_gmv_usd` cover: 7, 30 or 90 days. Default 30. GMV and growth for all three periods are returned either way.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7",
+                "30",
+                "90"
+              ]
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 43200 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 43200
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 360,
+        "x-group": "User",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfileOne"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/tiktokshop/affiliates/search": {
+      "get": {
+        "operationId": "tiktokshop_affiliates_search",
+        "summary": "Affiliates › Search",
+        "description": "Returns TikTok Shop affiliate creators ranked by sales, growth or followers, filtered by market, category, sales, audience and recent activity, each with their shop sales figures.\n\nUse it to find creators to partner with by their sales record. Priced per creator returned, so set limit to what you need.\n\n**Metered: 0–5350 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.",
+        "tags": [
+          "tiktokshop"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many creators to return, 1-5 (default 5). Billed per creator returned.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "example": 5
+            }
+          },
+          {
+            "name": "markets",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated TikTok Shop markets: US, GB, SG (up to 3). Default all three.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period_days",
+            "in": "query",
+            "required": false,
+            "description": "The period GMV, GPM, growth and the sort use: 7, 30 or 90 days. Default 30.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7",
+                "30",
+                "90"
+              ]
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "description": "Order, highest first: gmv (default), growth or followers.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gmv",
+                "growth",
+                "followers"
+              ],
+              "example": "gmv"
+            }
+          },
+          {
+            "name": "category_ids",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated TikTok Shop category ids: only creators who promote products in them.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_gmv_usd",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV over period_days, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_gmv_usd",
+            "in": "query",
+            "required": false,
+            "description": "Maximum GMV over period_days, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_gpm_usd",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV per 1,000 views, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_gpm_usd",
+            "in": "query",
+            "required": false,
+            "description": "Maximum GMV per 1,000 views, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_growth_pct",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV growth on the period before, percent.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_followers",
+            "in": "query",
+            "required": false,
+            "description": "Minimum followers.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_followers",
+            "in": "query",
+            "required": false,
+            "description": "Maximum followers.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_play_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median plays of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_play_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median plays of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_like_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median likes of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_like_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median likes of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_comment_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median comments of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_comment_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median comments of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "active_within_days",
+            "in": "query",
+            "required": false,
+            "description": "Only creators who promoted a product within this many days.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          },
+          {
+            "name": "exclude_promoters_of_products",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated product ids or links: leave out creators who promoted any.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_promoters_of_shops",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated shop ids or links: leave out creators who promoted any of their products.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 43200 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 43200
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 0,
+          "max": 5350
+        },
+        "x-group": "Affiliates",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfilePage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/tiktokshop/product/affiliates": {
+      "get": {
+        "operationId": "tiktokshop_product_affiliates",
+        "summary": "Product › Affiliates",
+        "description": "Returns the TikTok creators who promote one TikTok Shop product, ranked by sales, growth or followers, each with their shop sales figures.\n\nUse it to see who sells a product and how well. Priced per creator returned, so set limit to what you need.\n\n**Metered: 0–5350 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.",
+        "tags": [
+          "tiktokshop"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "The product's TikTok Shop link. Send this or product_id. Provide at least one of: `url`, `product_id`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "product_id",
+            "in": "query",
+            "required": false,
+            "description": "The product's TikTok Shop id (19 digits). Send this or url. Provide at least one of: `url`, `product_id`.",
+            "schema": {
+              "type": "string",
+              "example": "1729448464509734958"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many creators to return, 1-5 (default 5). Billed per creator returned.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "markets",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated TikTok Shop markets: US, GB, SG (up to 3). Default all three.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period_days",
+            "in": "query",
+            "required": false,
+            "description": "The period GMV, GPM, growth and the sort use: 7, 30 or 90 days. Default 30.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7",
+                "30",
+                "90"
+              ]
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "description": "Order, highest first: gmv (default), growth or followers.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gmv",
+                "growth",
+                "followers"
+              ]
+            }
+          },
+          {
+            "name": "category_ids",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated TikTok Shop category ids: only creators who promote products in them.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_gmv_usd",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV over period_days, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_gmv_usd",
+            "in": "query",
+            "required": false,
+            "description": "Maximum GMV over period_days, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_gpm_usd",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV per 1,000 views, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_gpm_usd",
+            "in": "query",
+            "required": false,
+            "description": "Maximum GMV per 1,000 views, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_growth_pct",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV growth on the period before, percent.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_followers",
+            "in": "query",
+            "required": false,
+            "description": "Minimum followers.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_followers",
+            "in": "query",
+            "required": false,
+            "description": "Maximum followers.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_play_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median plays of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_play_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median plays of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_like_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median likes of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_like_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median likes of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_comment_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median comments of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_comment_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median comments of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "active_within_days",
+            "in": "query",
+            "required": false,
+            "description": "Only creators who promoted a product within this many days.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          },
+          {
+            "name": "exclude_promoters_of_products",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated product ids or links: leave out creators who promoted any.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_promoters_of_shops",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated shop ids or links: leave out creators who promoted any of their products.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 43200 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 43200
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 0,
+          "max": 5350
+        },
+        "x-group": "Product",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfilePage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/tiktokshop/shop/affiliates": {
+      "get": {
+        "operationId": "tiktokshop_shop_affiliates",
+        "summary": "Shop › Affiliates",
+        "description": "Returns the TikTok creators who promote any product of one TikTok Shop shop, ranked by sales, growth or followers, each with their shop sales figures.\n\nUse it to map a shop's affiliate network. Priced per creator returned, so set limit to what you need.\n\n**Metered: 0–5350 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.",
+        "tags": [
+          "tiktokshop"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "The shop's TikTok Shop link. Send this or shop_id. Provide at least one of: `url`, `shop_id`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "shop_id",
+            "in": "query",
+            "required": false,
+            "description": "The shop's TikTok Shop id (19 digits). Send this or url. Provide at least one of: `url`, `shop_id`.",
+            "schema": {
+              "type": "string",
+              "example": "7495620301677955118"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many creators to return, 1-5 (default 5). Billed per creator returned.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "markets",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated TikTok Shop markets: US, GB, SG (up to 3). Default all three.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period_days",
+            "in": "query",
+            "required": false,
+            "description": "The period GMV, GPM, growth and the sort use: 7, 30 or 90 days. Default 30.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7",
+                "30",
+                "90"
+              ]
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "description": "Order, highest first: gmv (default), growth or followers.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gmv",
+                "growth",
+                "followers"
+              ]
+            }
+          },
+          {
+            "name": "category_ids",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated TikTok Shop category ids: only creators who promote products in them.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_gmv_usd",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV over period_days, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_gmv_usd",
+            "in": "query",
+            "required": false,
+            "description": "Maximum GMV over period_days, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_gpm_usd",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV per 1,000 views, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_gpm_usd",
+            "in": "query",
+            "required": false,
+            "description": "Maximum GMV per 1,000 views, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_growth_pct",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV growth on the period before, percent.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_followers",
+            "in": "query",
+            "required": false,
+            "description": "Minimum followers.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_followers",
+            "in": "query",
+            "required": false,
+            "description": "Maximum followers.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_play_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median plays of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_play_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median plays of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_like_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median likes of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_like_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median likes of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_comment_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median comments of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_comment_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median comments of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "active_within_days",
+            "in": "query",
+            "required": false,
+            "description": "Only creators who promoted a product within this many days.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          },
+          {
+            "name": "exclude_promoters_of_products",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated product ids or links: leave out creators who promoted any.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_promoters_of_shops",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated shop ids or links: leave out creators who promoted any of their products.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 43200 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 43200
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 0,
+          "max": 5350
+        },
+        "x-group": "Shop",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfilePage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/tiktokshop/affiliates/similar": {
+      "get": {
+        "operationId": "tiktokshop_affiliates_similar",
+        "summary": "Affiliates › Similar",
+        "description": "Returns TikTok Shop affiliate creators who promote products like the one you describe, ranked by sales, growth or followers, each with their shop sales figures.\n\nUse it to find creators for a product by describing it. Priced per creator returned, so set limit to what you need.\n\n**Metered: 0–5350 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.",
+        "tags": [
+          "tiktokshop"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "Describe your product in 3 to 500 characters; creators who promote similar products come back.",
+            "schema": {
+              "type": "string",
+              "example": "Magnesium supplement for better sleep"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many creators to return, 1-5 (default 5). Billed per creator returned.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "markets",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated TikTok Shop markets: US, GB, SG (up to 3). Default all three.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period_days",
+            "in": "query",
+            "required": false,
+            "description": "The period GMV, GPM, growth and the sort use: 7, 30 or 90 days. Default 30.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7",
+                "30",
+                "90"
+              ]
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "description": "Order, highest first: gmv (default), growth or followers.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gmv",
+                "growth",
+                "followers"
+              ]
+            }
+          },
+          {
+            "name": "category_ids",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated TikTok Shop category ids: only creators who promote products in them.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_gmv_usd",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV over period_days, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_gmv_usd",
+            "in": "query",
+            "required": false,
+            "description": "Maximum GMV over period_days, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_gpm_usd",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV per 1,000 views, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_gpm_usd",
+            "in": "query",
+            "required": false,
+            "description": "Maximum GMV per 1,000 views, USD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_growth_pct",
+            "in": "query",
+            "required": false,
+            "description": "Minimum GMV growth on the period before, percent.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_followers",
+            "in": "query",
+            "required": false,
+            "description": "Minimum followers.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_followers",
+            "in": "query",
+            "required": false,
+            "description": "Maximum followers.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_play_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median plays of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_play_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median plays of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_like_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median likes of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_like_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median likes of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_median_comment_count",
+            "in": "query",
+            "required": false,
+            "description": "Minimum median comments of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_median_comment_count",
+            "in": "query",
+            "required": false,
+            "description": "Maximum median comments of recent videos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "active_within_days",
+            "in": "query",
+            "required": false,
+            "description": "Only creators who promoted a product within this many days.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          },
+          {
+            "name": "exclude_promoters_of_products",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated product ids or links: leave out creators who promoted any.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_promoters_of_shops",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated shop ids or links: leave out creators who promoted any of their products.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 43200 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 43200
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 0,
+          "max": 5350
+        },
+        "x-group": "Affiliates",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfilePage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
       }
     },
     "/v1/tripadvisor/attraction": {
@@ -116446,6 +118441,111 @@
         "x-stability": "stable"
       }
     },
+    "/v1/twitter/article": {
+      "get": {
+        "operationId": "twitter_article",
+        "summary": "Article",
+        "description": "Returns an X Article in full: its body as plain text and as Markdown, its blocks, title, cover image, word count and dates, plus the post that published it.\n\nUse it with an article's post URL or id to read the long-form text that tweet only links to.\n\n**10 credits** per call.",
+        "tags": [
+          "twitter"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "The link to the post that published the article (`x.com/<user>/status/<id>`) or the article's own link (`x.com/i/article/<id>`). Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string",
+              "example": "https://x.com/tibo_maker/status/2122687232481849508"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "The numeric id of the post that published the article, in place of `url`. An article's own id is not a post id; send it as an `x.com/i/article/<id>` link. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 600 seconds old is served; this endpoint keeps copies for 3600 seconds, so a value up to 3600 can save a call. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 10,
+        "x-group": "Article",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PostOne"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
     "/v1/twitter/friendships": {
       "get": {
         "operationId": "twitter_friendships",
@@ -119153,6 +121253,123 @@
         "x-stability": "beta"
       }
     },
+    "/v1/twitter/trends": {
+      "get": {
+        "operationId": "twitter_trends",
+        "summary": "Trends",
+        "description": "Returns X's trending topics for a country, worldwide or a place, in X's own order, each with rank, name, search query and link. X publishes no volume here.\n\nUse it to see what is trending now; send a country code, or a WOEID for a city.\n\n**10 credits** per call.",
+        "tags": [
+          "twitter"
+        ],
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "A country code (US, GB, JP, BR, IN and others; WW for worldwide) or the country's name. Default worldwide.",
+            "schema": {
+              "type": "string",
+              "example": "US"
+            }
+          },
+          {
+            "name": "woeid",
+            "in": "query",
+            "required": false,
+            "description": "A Where On Earth ID for a city or another place, instead of country. For example 44418 is London.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many trends to return, 1 to 50. Default 30.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 300 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 300
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 10,
+        "x-group": "Trends",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/twitter/tweets/quotes": {
       "get": {
         "operationId": "twitter_tweets_quotes",
@@ -119244,6 +121461,921 @@
           }
         },
         "x-stability": "beta"
+      }
+    },
+    "/v1/twitter/tweet/thread": {
+      "get": {
+        "operationId": "twitter_tweet_thread",
+        "summary": "Tweet › Thread",
+        "description": "Returns the thread an X post belongs to, oldest first: the author's opening post and every post they added, from any post in it.\n\nUse it to read a whole thread from one link; replies by other people are in tweet/replies.\n\n**10 credits** per call.",
+        "tags": [
+          "twitter"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "The link to any post in the thread, for example https://x.com/NASA/status/2118397868562071609. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string",
+              "example": "https://x.com/NASA/status/2118397868562071609"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "The post's numeric id, instead of url. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off the answer, which is one page with no next page. A row with no date is kept.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "description": "Only rows published on or before this date: YYYY-MM-DD (that whole UTC day is included) or an ISO 8601 timestamp. Newer rows are left off the answer, which is one page with no next page. A row with no date is kept.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 600 seconds old is served; this endpoint keeps copies for 3600 seconds, so a value up to 3600 can save a call. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 10,
+        "x-group": "Tweet",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PostPage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/twitter/user/replies": {
+      "get": {
+        "operationId": "twitter_user_replies",
+        "summary": "User › Replies",
+        "description": "Returns the replies an X account wrote to other people's posts, newest first, each with text, counts, media and the post and account it answers.\n\nUse it to read an account's conversations; use user/tweets for its own posts and threads.\n\n**10 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "twitter"
+        ],
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "query",
+            "required": true,
+            "description": "The account's handle, with or without the @, for example NASA.",
+            "schema": {
+              "type": "string",
+              "example": "NASA"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The cursor from the previous page's pagination block. Omit for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off each page. This list is not in date order, so the walk does not stop at the date: keep following `next_cursor`. A row with no date is kept.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "description": "Only rows published on or before this date: YYYY-MM-DD (that whole UTC day is included) or an ISO 8601 timestamp. Newer rows are left off each page and the walk does not stop, so older pages follow. A row with no date is kept.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_pages",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50 (default 1). Walk up to this many pages in one call and return the rows from all of them.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 600 seconds old is served; this endpoint keeps copies for 3600 seconds, so a value up to 3600 can save a call. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 10,
+        "x-group": "User",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PostPage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/twitter/list/members": {
+      "get": {
+        "operationId": "twitter_list_members",
+        "summary": "List › Members",
+        "description": "Returns the accounts on an X list, up to 20 a page, each with handle, name, avatar, bio, location, counts, private flag and join date.\n\nUse it with a list URL or id to read a curated set of accounts; use list/tweets for their posts.\n\n**Metered: 0–40 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "twitter"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "The list's link, for example https://x.com/i/lists/1838618485569519812. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string",
+              "example": "https://x.com/i/lists/1838618485569519812"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "The list's numeric id, instead of url. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The cursor from the previous page's pagination block. Omit for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_pages",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50 (default 1). Walk up to this many pages in one call and return the rows from all of them.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 900 seconds old is served; this endpoint keeps copies for 3600 seconds, so a value up to 3600 can save a call. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 0,
+          "max": 40
+        },
+        "x-group": "List",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfilePage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/twitter/list/followers": {
+      "get": {
+        "operationId": "twitter_list_followers",
+        "summary": "List › Followers",
+        "description": "Returns the accounts that follow an X list, up to 20 a page, each with handle, name, avatar, bio, counts, private flag and join date.\n\nUse it with a list URL or id to see who subscribes to it; use list/members for the accounts on it.\n\n**Metered: 0–40 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "twitter"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "The list's link, for example https://x.com/i/lists/1838618485569519812. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string",
+              "example": "https://x.com/i/lists/1838618485569519812"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "The list's numeric id, instead of url. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The cursor from the previous page's pagination block. Omit for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_pages",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50 (default 1). Walk up to this many pages in one call and return the rows from all of them.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 900 seconds old is served; this endpoint keeps copies for 3600 seconds, so a value up to 3600 can save a call. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 0,
+          "max": 40
+        },
+        "x-group": "List",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfilePage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/twitter/list/tweets": {
+      "get": {
+        "operationId": "twitter_list_tweets",
+        "summary": "List › Tweets",
+        "description": "Returns the posts on an X list's timeline, newest first, up to 20 a page, each with text, counts, media, link cards and author.\n\nUse it with a list URL or id to follow what a curated set of accounts is posting.\n\n**Metered: 0–30 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "twitter"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "The list's link, for example https://x.com/i/lists/1838618485569519812. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string",
+              "example": "https://x.com/i/lists/1838618485569519812"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "The list's numeric id, instead of url. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The cursor from the previous page's pagination block. Omit for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off each page. This list is not in date order, so the walk does not stop at the date: keep following `next_cursor`. A row with no date is kept.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "description": "Only rows published on or before this date: YYYY-MM-DD (that whole UTC day is included) or an ISO 8601 timestamp. Newer rows are left off each page and the walk does not stop, so older pages follow. A row with no date is kept.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_pages",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50 (default 1). Walk up to this many pages in one call and return the rows from all of them.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 600 seconds old is served; this endpoint keeps copies for 3600 seconds, so a value up to 3600 can save a call. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 0,
+          "max": 30
+        },
+        "x-group": "List",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PostPage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/twitter/community/members": {
+      "get": {
+        "operationId": "twitter_community_members",
+        "summary": "Community › Members",
+        "description": "Returns the members of an X community, up to 20 a page, each with handle, name, avatar, bio, counts, private flag and join date.\n\nUse it with a community URL or id to see who belongs; use community/moderators for the moderators only.\n\n**Metered: 0–40 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "twitter"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "The community's link, for example https://x.com/i/communities/1926186499399139650. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string",
+              "example": "https://x.com/i/communities/1926186499399139650"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "The community's numeric id, instead of url. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The cursor from the previous page's pagination block. Omit for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_pages",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50 (default 1). Walk up to this many pages in one call and return the rows from all of them.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 900 seconds old is served; this endpoint keeps copies for 3600 seconds, so a value up to 3600 can save a call. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 0,
+          "max": 40
+        },
+        "x-group": "Community",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfilePage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
+      }
+    },
+    "/v1/twitter/community/moderators": {
+      "get": {
+        "operationId": "twitter_community_moderators",
+        "summary": "Community › Moderators",
+        "description": "Returns the moderators of an X community, up to 20 a page, each with handle, name, avatar, bio, counts, private flag and join date.\n\nUse it with a community URL or id to see who runs it; use community/members for everyone.\n\n**Metered: 0–40 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "twitter"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "The community's link, for example https://x.com/i/communities/1926186499399139650. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string",
+              "example": "https://x.com/i/communities/1926186499399139650"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "The community's numeric id, instead of url. Provide at least one of: `url`, `id`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The cursor from the previous page's pagination block. Omit for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_pages",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50 (default 1). Walk up to this many pages in one call and return the rows from all of them.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 900 seconds old is served; this endpoint keeps copies for 3600 seconds, so a value up to 3600 can save a call. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 0,
+          "max": 40
+        },
+        "x-group": "Community",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ProfilePage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
       }
     },
     "/v1/twitter/profile/full": {
@@ -119380,6 +122512,145 @@
           }
         },
         "x-stability": "beta"
+      }
+    },
+    "/v1/twitter/tweet/quotes": {
+      "get": {
+        "operationId": "twitter_tweet_quotes",
+        "summary": "Tweet › Quotes",
+        "description": "Returns the posts that quote one X post, newest first, each with text, counts, author and the quoted post. The list is partial: X does not list every quote of a busy post.\n\nUse it to see how people reframed a post; use tweet/replies for direct answers and tweet/retweeters for plain reposts.\n\n**Metered: 0–10 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "twitter"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "The link to the X post whose quotes you want, such as `https://x.com/treg_ai/status/2125546075855741424`, or the post's numeric id.",
+            "schema": {
+              "type": "string",
+              "example": "https://x.com/treg_ai/status/2125546075855741424"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "data.next_cursor from the previous response, sent back verbatim for the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Only posts published on or after this date, YYYY-MM-DD (UTC).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "description": "Only posts published on or before this date, YYYY-MM-DD (UTC); that whole day is included.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "latest (default) for the newest quotes first, top for the most popular.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "latest",
+                "top"
+              ]
+            }
+          },
+          {
+            "name": "max_age_s",
+            "in": "query",
+            "required": false,
+            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 120 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 120
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 0,
+          "max": 10
+        },
+        "x-group": "Tweet",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PostPage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "stable"
       }
     },
     "/v1/vimeo/categories": {
