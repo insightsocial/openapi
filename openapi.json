@@ -29938,7 +29938,7 @@
             "name": "keyword",
             "in": "query",
             "required": false,
-            "description": "Business name + address (e.g. 'Irving Farm New York 645 5th Ave'). Use cid/place_id when known for an exact match. Provide at least one of: `keyword`, `cid`, `place_id`.",
+            "description": "Business name and address, such as 'Irving Farm New York 645 5th Ave'. The alias `query` works only when `keyword`, `cid` and `place_id` are absent. Provide at least one of: `keyword`, `cid`, `place_id`.",
             "schema": {
               "type": "string",
               "example": "Irving Farm New York 645 5th Ave"
@@ -29948,7 +29948,7 @@
             "name": "cid",
             "in": "query",
             "required": false,
-            "description": "Google customer id (cid) of the place: the most reliable identifier. Provide at least one of: `keyword`, `cid`, `place_id`.",
+            "description": "Decimal Google Maps CID from `place.id`. Keep all digits as a string to avoid rounding. Provide at least one of: `keyword`, `cid`, `place_id`.",
             "schema": {
               "type": "string"
             }
@@ -29957,7 +29957,7 @@
             "name": "place_id",
             "in": "query",
             "required": false,
-            "description": "Google place_id of the place. Provide at least one of: `keyword`, `cid`, `place_id`.",
+            "description": "Google place ID from `place.ext.place_id`, when available. Takes priority over `cid`. Provide at least one of: `keyword`, `cid`, `place_id`.",
             "schema": {
               "type": "string"
             }
@@ -29966,7 +29966,7 @@
             "name": "location_name",
             "in": "query",
             "required": false,
-            "description": "Geographic context as 'City,Region,Country'. Applied to keyword lookups only: without it, a keyword that looks Polish (a Polish postcode or Polish-only letters) is searched in Poland and every other keyword in 'New York,New York,United States'.",
+            "description": "For keyword searches, send 'City,Region,Country' to specify the area. The default search area is New York, New York, United States, or Poland for a keyword with a Polish postcode or Polish-specific letters.",
             "schema": {
               "type": "string"
             }
@@ -29975,7 +29975,7 @@
             "name": "language_name",
             "in": "query",
             "required": false,
-            "description": "Result language (default 'English').",
+            "description": "Language name for a keyword search, such as 'English' (default) or 'Polish'.",
             "schema": {
               "type": "string"
             }
@@ -30409,7 +30409,7 @@
       "get": {
         "operationId": "google_business_reviews",
         "summary": "Business › Reviews",
-        "description": "Returns up to 1,000 Google Maps reviews of one place, newest first by default: text, star rating, date, likes, photos, the owner's reply and the reviewer, plus aspect ratings for restaurants and hotels.\n\nUse it to read or monitor what customers say about a place. Filter by date (since) or by a word (query); call again with since to get only new reviews.\n\n**Metered: 50–540 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.",
+        "description": "Returns up to 1,000 Google Maps reviews of one place, newest first by default: text, star rating, date, likes, photos, the owner's reply and the reviewer, plus aspect ratings for restaurants and hotels.\n\nUse it to read or monitor what customers say about a place. Filter by date (since) or by a word (query); call again with since to get only new reviews.\n\n**Metered: 30–540 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.",
         "tags": [
           "google"
         ],
@@ -30418,7 +30418,7 @@
             "name": "place_id",
             "in": "query",
             "required": false,
-            "description": "Google place_id of the place (for example ChIJqdNaaBVbwokRLTafYrQlZI8). GET /v1/google/business/search returns it as `place.ext.place_id`. Provide at least one of: `place_id`, `cid`.",
+            "description": "Google place ID, such as ChIJqdNaaBVbwokRLTafYrQlZI8. Use `place.ext.place_id` from GET /v1/google/business/search when available. Takes priority over `cid`. Provide at least one of: `place_id`, `cid`.",
             "schema": {
               "type": "string",
               "example": "ChIJqdNaaBVbwokRLTafYrQlZI8"
@@ -30428,7 +30428,7 @@
             "name": "cid",
             "in": "query",
             "required": false,
-            "description": "Google customer id (cid) of the place, a decimal number. GET /v1/google/business/search returns it as `place.id`. Provide at least one of: `place_id`, `cid`.",
+            "description": "Decimal Google Maps CID from `place.id` in GET /v1/google/business/search. Keep all digits as a string to avoid rounding. Provide at least one of: `place_id`, `cid`.",
             "schema": {
               "type": "string"
             }
@@ -30437,7 +30437,7 @@
             "name": "depth",
             "in": "query",
             "required": false,
-            "description": "How many reviews to return, from 1 to 1,000 (default 100).",
+            "description": "How many reviews to return, from 1 to 1,000 (default 100). Set depth to 1 through 20.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -30448,7 +30448,7 @@
             "name": "sort",
             "in": "query",
             "required": false,
-            "description": "Review order: newest (default), relevant, highest or lowest rating.",
+            "description": "Choose `newest` (default), `relevant`, `highest` or `lowest`. Omit `sort` when filtering by `topic`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -30463,7 +30463,7 @@
             "name": "since",
             "in": "query",
             "required": false,
-            "description": "Only reviews published on or after this date, as YYYY-MM-DD or an ISO-8601 timestamp. Pair it with sort=newest to pull just the reviews added since your last call.",
+            "description": "Include reviews published on or after this date. Send YYYY-MM-DD or an ISO 8601 timestamp, such as 2026-01-01T00:00:00Z. Omit `since` with `topic` or `topics=true`.",
             "schema": {
               "type": "string"
             }
@@ -30472,7 +30472,7 @@
             "name": "query",
             "in": "query",
             "required": false,
-            "description": "Only reviews whose text contains this word or phrase (for example 'crust' or 'parking').",
+            "description": "Keep reviews that mention a word or phrase, such as 'parking', in the original text or its translation.",
             "schema": {
               "type": "string"
             }
@@ -30481,7 +30481,7 @@
             "name": "language",
             "in": "query",
             "required": false,
-            "description": "Two-letter language code reviews are translated into (default 'en'). A review written in this language is returned as written.",
+            "description": "Preferred display language. The default is English (`en`). Use a code such as `de`, `fil` or `zh-TW`. Translation depends on availability.",
             "schema": {
               "type": "string"
             }
@@ -30490,7 +30490,7 @@
             "name": "topic",
             "in": "query",
             "required": false,
-            "description": "Only the reviews about one topic: an id from data.topics (topics=true). Up to 30 reviews (depth defaults to 30 and is at most 30), in Google's order for the topic, so sort and since do not combine with it.",
+            "description": "One topic ID from `data.topics`. Google determines the review order. The default and maximum `depth` are both 30. Omit `sort` and `since`.",
             "schema": {
               "type": "string"
             }
@@ -30499,7 +30499,7 @@
             "name": "topics",
             "in": "query",
             "required": false,
-            "description": "When true, the page also carries the place's review topics in data.topics, as Google lists them: each with its id (send it back as `topic`), its keyword (for example 'long lines') and how many reviews mention it. depth is at most 100 with topics=true, and since does not combine with it. Default false.",
+            "description": "Set to true to include each topic's ID, keyword and review count in `data.topics`. The maximum `depth` is 100. Omit `since`. Defaults to false.",
             "schema": {
               "type": "boolean"
             }
@@ -30538,7 +30538,7 @@
           }
         ],
         "x-credits": {
-          "min": 50,
+          "min": 30,
           "max": 540
         },
         "x-group": "Business",
@@ -30883,7 +30883,7 @@
             "name": "place_id",
             "in": "query",
             "required": false,
-            "description": "Google place_id of the place (for example ChIJqdNaaBVbwokRLTafYrQlZI8). GET /v1/google/business/search returns it as `place.ext.place_id`. Provide at least one of: `place_id`, `data_id`.",
+            "description": "Google place ID from `place.ext.place_id`, when available. Takes priority over `data_id`. Provide at least one of: `place_id`, `data_id`.",
             "schema": {
               "type": "string",
               "example": "ChIJqdNaaBVbwokRLTafYrQlZI8"
@@ -30893,7 +30893,7 @@
             "name": "data_id",
             "in": "query",
             "required": false,
-            "description": "The place's Google Maps data id (0x...:0x...), instead of place_id. Provide at least one of: `place_id`, `data_id`.",
+            "description": "Google Maps hexadecimal pair from `place.ext.data_id`, such as `0x89c2598f7ff4aa09:0x313547e757cb8cea`. A decimal CID is a different identifier. Provide at least one of: `place_id`, `data_id`.",
             "schema": {
               "type": "string"
             }
@@ -30902,7 +30902,7 @@
             "name": "category",
             "in": "query",
             "required": false,
-            "description": "Which photos: all (default), latest, by_owner (posted by the business), videos, street_view, menu, food_and_drink or vibe.",
+            "description": "Use `all` (default) for a mixed gallery. Other options are `latest`, `by_owner`, `videos`, `street_view`, `menu`, `food_and_drink` and `vibe`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -30915,14 +30915,14 @@
                 "food_and_drink",
                 "vibe"
               ],
-              "example": "videos"
+              "example": "all"
             }
           },
           {
             "name": "cursor",
             "in": "query",
             "required": false,
-            "description": "Cursor from the previous page's next_cursor. Omit on page 1.",
+            "description": "Omit on the first page. Then copy `data.next_cursor` and keep the same place, category and country.",
             "schema": {
               "type": "string"
             }
@@ -30931,7 +30931,7 @@
             "name": "country",
             "in": "query",
             "required": false,
-            "description": "Two-letter country for localisation, for example us or fr.",
+            "description": "Two-letter country code for localisation, such as `us` or `fr`.",
             "schema": {
               "type": "string"
             }
@@ -31607,7 +31607,7 @@
             "name": "query",
             "in": "query",
             "required": true,
-            "description": "What to look for, as you would type it into Google Maps: a category or trade ('dentista', 'ristorante', 'commercialista') or a business name. Use the local language for local results.",
+            "description": "Business name, category or trade. Try the local term, such as 'dentista' in Milan.",
             "schema": {
               "type": "string",
               "example": "dentista"
@@ -31617,7 +31617,7 @@
             "name": "location",
             "in": "query",
             "required": false,
-            "description": "Where to search: 'City, Country' (e.g. 'Milano, Italy'), a country name or ISO code ('Italy', 'IT'), or a full City,Region,Country name ('Milan,Lombardy,Italy'). Required unless lat and lng are sent. Provide at least one of: `location`, `lat`.",
+            "description": "Search area. Use a city and country ('Milano, Italy'), a country name or code ('Italy' or 'IT'), or a full city, region and country ('Milan,Lombardy,Italy'). Omit with `lat` and `lng`. Provide at least one of: `location`, `lat`.",
             "schema": {
               "type": "string",
               "example": "Milano, Italy"
@@ -31656,7 +31656,7 @@
             "name": "language",
             "in": "query",
             "required": false,
-            "description": "Language code for the results ('it', 'en', 'de'). Defaults to the main language of the country in location ('it' for Italy), or 'en' for coordinates.",
+            "description": "Display language code, such as `it`, `fil` or `zh-TW`. Defaults to the country's main language for a named location and English (`en`) for coordinates.",
             "schema": {
               "type": "string"
             }
@@ -31676,7 +31676,7 @@
             "name": "min_rating",
             "in": "query",
             "required": false,
-            "description": "Only places rated at least this, one of Google Maps' steps: 2, 2.5, 3, 3.5, 4 or 4.5.",
+            "description": "Minimum star rating. Choose 2, 2.5, 3, 3.5, 4 or 4.5.",
             "schema": {
               "type": "string"
             }
@@ -31685,7 +31685,7 @@
             "name": "open_now",
             "in": "query",
             "required": false,
-            "description": "true to keep only places open now (in the place's own time). Not with open_24h or open_on_day.",
+            "description": "Set to true for places open now in their local time. Omit `open_24h` and `open_on_day`.",
             "schema": {
               "type": "boolean"
             }
@@ -31694,7 +31694,7 @@
             "name": "open_24h",
             "in": "query",
             "required": false,
-            "description": "true to keep only places open 24 hours. Not with open_now or open_on_day.",
+            "description": "Set to true for places open 24 hours. Omit `open_now` and `open_on_day`.",
             "schema": {
               "type": "boolean"
             }
@@ -31703,7 +31703,7 @@
             "name": "open_on_day",
             "in": "query",
             "required": false,
-            "description": "Only places open on this day: mon, tue, wed, thu, fri, sat or sun. Add open_at_hour for a time of that day.",
+            "description": "Use mon, tue, wed, thu, fri, sat or sun. Add `open_at_hour` for a specific hour. Omit `open_now` and `open_24h`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -31721,7 +31721,7 @@
             "name": "open_at_hour",
             "in": "query",
             "required": false,
-            "description": "With open_on_day: only places open at this hour of that day, 0 to 23 (23 is 11 PM).",
+            "description": "Local hour on `open_on_day`, from 0 to 23. For example, 23 means 11 pm.",
             "schema": {
               "type": "integer",
               "minimum": 0,
@@ -62649,7 +62649,7 @@
             "name": "query",
             "in": "query",
             "required": true,
-            "description": "Name or display-name keyword to search for (e.g. 'Bill Gates').",
+            "description": "Keyword to search for. LinkedIn matches it across the member's profile, headline included (e.g. 'stealth', 'climate tech'), or as a name (e.g. 'Bill Gates').",
             "schema": {
               "type": "string",
               "example": "Bill Gates"
@@ -62803,6 +62803,19 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 50
+            }
+          },
+          {
+            "name": "resume",
+            "in": "query",
+            "required": false,
+            "description": "Send `true` with a `seen` id to continue this search from where your last call ended, days or weeks later, without reading the earlier pages again. The place is kept per account, per `seen` id and per search (the same filters, in any order), so give each search its own filters and share one `seen` id across them. Once a search has been read to its end, a further call is free and returns no rows; send `restart` to read it again from page 1, which finds members who joined since and leaves out the ones you have. One call at a time per search: a second one gets a free 409. Send an `Idempotency-Key`, so that a call you have to retry returns the same rows. A `cursor` or `page` you send is used as the starting place.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "restart"
+              ]
             }
           },
           {
@@ -90513,6 +90526,15 @@
             }
           },
           {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "description": "`media` lists each post's images, gallery slides and videos in `post.ext.media`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "since",
             "in": "query",
             "required": false,
@@ -106697,7 +106719,7 @@
             "name": "include",
             "in": "query",
             "required": false,
-            "description": "Comma list. `contacts` adds author.ext.contacts and data.contact_lookup, and runs the contact walk. `account` adds author.joined_at (the account's creation date), author.ext.joined_at_timestamp and author.ext.posting_region, refunded when the lookup fails",
+            "description": "Comma list. `contacts` adds author.ext.contacts and data.contact_lookup, and runs the contact walk. `account` looks up the creation date, author.ext.joined_at_timestamp and author.ext.posting_region, refunded on failure or a cache hit. The basic profile can include author.joined_at",
             "schema": {
               "type": "string"
             }
@@ -107111,7 +107133,7 @@
             "name": "url",
             "in": "query",
             "required": true,
-            "description": "Full URL of the TikTok video",
+            "description": "Full URL of the TikTok video or photo post",
             "schema": {
               "type": "string",
               "example": "https://www.tiktok.com/@mrbeast/video/7654638524729216287"
@@ -107139,7 +107161,7 @@
             "name": "download_media",
             "in": "query",
             "required": false,
-            "description": "Set to true to also download the video/images and get back durable hosted media URLs under `data.post.ext.download_media_urls` (`[{ post_id, cdn_url, type, cached }]`). Use these for archiving; the raw `media_urls` are short-lived signed CDN links that expire. Adds a few seconds of latency while the media is fetched, because the request is answered by the source that hosts the copies.",
+            "description": "Set to true to get a hosted copy of the video or each photo in `data.post.ext.download_media_urls` (`[{ post_id, cdn_url, type, cached }]`). Copying can take a few seconds.",
             "schema": {
               "type": "boolean"
             }
@@ -107148,9 +107170,22 @@
             "name": "include",
             "in": "query",
             "required": false,
-            "description": "",
+            "description": "`exact_counts`: a backup for the exact counts a plain call already returns.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "exact_counts",
+            "in": "query",
+            "required": false,
+            "description": "`false` returns TikTok's rounded display counts without the free exact-count lookup (`post.ext.counts_approximate: true`). By default a plain call returns the exact view, like, comment, share and save counts at no extra credit.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
             }
           },
           {
