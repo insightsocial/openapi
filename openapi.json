@@ -3,7 +3,7 @@
   "info": {
     "title": "InsightSocial API",
     "version": "2.0.0",
-    "description": "Public social data from 106 platforms through one key and one credit balance. Schema 2: one response shape per entity on every platform."
+    "description": "Public social data from 106 platforms through one key, paid in API credits. Schema 2: one response shape per entity on every platform."
   },
   "servers": [
     {
