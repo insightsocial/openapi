@@ -1,9 +1,11 @@
 # InsightSocial OpenAPI spec
 
 The OpenAPI 3.1 spec for the [InsightSocial API](https://www.insightsocial.app/docs):
-937 GET endpoints for public data from 61 platforms (TikTok, LinkedIn, X/Twitter, YouTube,
-Reddit, Pinterest, Bluesky, Telegram, Twitch, GitHub, Wikipedia, Steam, Spotify, Yahoo Finance
-and more), behind one `x-api-key` header and one credit balance.
+1,236 public GET endpoints for public data from 106 platforms (TikTok, LinkedIn, X/Twitter,
+YouTube, Reddit, Pinterest, Bluesky, Telegram, Twitch, Amazon, Google Play, Trustpilot, Yelp,
+Tripadvisor, Airbnb, Zillow, GitHub, Wikipedia, Steam, Spotify, Yahoo Finance and more), behind
+one `x-api-key` header and one credit balance. Counts as of 2026-12-19; the live catalogue's
+`summary` has the current ones.
 
 - **File:** [`openapi.json`](openapi.json)
 - **Live copy:** `https://api.insightsocial.app/v1/openapi.json` (free, no key)
@@ -14,8 +16,10 @@ and more), behind one `x-api-key` header and one credit balance.
   platform. See [Schema 2](https://www.insightsocial.app/docs/schema-2).
 - **Beta endpoints:** an operation with `"x-stability": "beta"` returns `ConventionsData`
   instead of a typed entity: the source's own structure with snake_case keys, string ids and
-  ISO 8601 times, whose fields may change. Most endpoints are beta, including every endpoint on
-  the platforms added in November 2026. See
+  ISO 8601 times, whose fields may change. 1,051 of the 1,236 are beta, including every endpoint
+  on the platforms added since November 2026; the 185 stable ones are on 24 platforms, TikTok,
+  LinkedIn, X, YouTube and Reddit among them. Beta describes the response format, not
+  availability: beta endpoints are live and priced like the rest. See
   [Beta endpoints](https://www.insightsocial.app/docs/schema/conventions).
 
 ## Use it
