@@ -141609,6 +141609,11 @@
                       "example": 0,
                       "description": "Purchased pack credits. They never expire."
                     },
+                    "pass_credits": {
+                      "type": "integer",
+                      "example": 0,
+                      "description": "A live 30-day pass's API credits counted in this window (10,000 per pass, for its 30 days). They end with the pass; 0 without one."
+                    },
                     "free_calls": {
                       "type": "object",
                       "properties": {
@@ -141699,6 +141704,305 @@
             }
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/google/maps/places/bulk": {
+      "post": {
+        "operationId": "google_maps_places_bulk",
+        "summary": "Start a bulk Google Maps job",
+        "tags": [
+          "google"
+        ],
+        "description": "Many Google Maps places in one background job: each place's full record (phone, website, address parts, hours, attributes, photos) and its newest reviews, delivered as files. Up to 2,000 places and 1,000 reviews per place. The job's ceiling is held when it starts (`dry_run: true` quotes it) and settled at what it actually read; a place that cannot be read costs nothing. Read progress with GET /v1/google/maps/places/bulk/{job_id}. Send an Idempotency-Key to make a retried start return the same job.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "places"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "places": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2000,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Place ids (ChIJ…), CIDs, 0x…:0x… ids or Google Maps place links. Duplicates are collapsed."
+                  },
+                  "reviews_per_place": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 20,
+                    "description": "Newest reviews to collect per place."
+                  },
+                  "since": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "until": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "One language code; review text is returned in it. Default en."
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "jsonl",
+                      "csv"
+                    ],
+                    "default": "jsonl"
+                  },
+                  "dry_run": {
+                    "type": "boolean",
+                    "description": "Quote the most the job can cost; nothing starts or is held."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "dry_run quote.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Job started: job_id, status, credits_held, status_url.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/google/maps/places/bulk/{job_id}": {
+      "get": {
+        "operationId": "google_maps_places_bulk_status",
+        "summary": "Read a bulk Google Maps job",
+        "tags": [
+          "google"
+        ],
+        "description": "Status, counts, one page of places (each with its full record) and, once finished, links to the files. Free. credits_charged is set once the job has settled.",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^bmj_[0-9A-Za-z]{20}$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The job.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/google/maps/places/bulk/{job_id}/cancel": {
+      "post": {
+        "operationId": "google_maps_places_bulk_cancel",
+        "summary": "Cancel a bulk Google Maps job",
+        "tags": [
+          "google"
+        ],
+        "description": "Stops the job. What it already read stays downloadable and is what is charged.",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^bmj_[0-9A-Za-z]{20}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The job.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/google/maps/places/bulk/{job_id}/files/{file}": {
+      "get": {
+        "operationId": "google_maps_places_bulk_file",
+        "summary": "Download a bulk Google Maps job file",
+        "tags": [
+          "google"
+        ],
+        "description": "`combined` (every place and review, gzipped), `manifest` (JSON), or `places/{index}` (one place). Free; files are kept 7 days.",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^bmj_[0-9A-Za-z]{20}$"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "combined | manifest | places/{index}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
             "$ref": "#/components/responses/Error"
           }
         }
