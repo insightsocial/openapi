@@ -29963,6 +29963,15 @@
             }
           },
           {
+            "name": "collection",
+            "in": "query",
+            "required": false,
+            "description": "Set to true with one CID or a standard Google Place ID for an additional listing snapshot in `place.ext.collection`. It includes a profile, up to ten gallery photos and review dates checked against up to 60 recent ratings. The first review date requires a complete count. Each unverified section is null. Use the default JSON format.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "location_name",
             "in": "query",
             "required": false,
@@ -30902,7 +30911,7 @@
             "name": "category",
             "in": "query",
             "required": false,
-            "description": "Use `all` (default) for a mixed gallery. Other options are `latest`, `by_owner`, `videos`, `street_view`, `menu`, `food_and_drink` and `vibe`.",
+            "description": "Use `all` (default) for a mixed gallery. If you omit `category` or use `all`, a page containing only Street View thumbnails costs 0 credits. Other filters are `latest`, `by_owner`, `videos`, `menu`, `food_and_drink` and `vibe`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -38626,6 +38635,24 @@
                 "year",
                 "all"
               ]
+            }
+          },
+          {
+            "name": "created_after",
+            "in": "query",
+            "required": false,
+            "description": "Only items created at or after this time, ISO 8601. With it, `date_range` is ignored.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "created_before",
+            "in": "query",
+            "required": false,
+            "description": "Only items created before this time, ISO 8601. With it, `date_range` is ignored.",
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -58882,20 +58909,29 @@
         "x-stability": "stable"
       }
     },
-    "/v1/linkedin/job/related-views": {
+    "/v1/linkedin/data/companies": {
       "get": {
-        "operationId": "linkedin_job_related_views",
-        "summary": "Job › Related Views",
-        "description": "List related jobs for a LinkedIn job.\n\n**40 credits** per call.",
+        "operationId": "linkedin_data_companies",
+        "summary": "Data › Companies",
+        "description": "Get a stored LinkedIn company by slug or permanent company ID (org_…). Answers from stored records, not a live page: `updated_at` on each record says how recent it is, and some are months old.\n\n**40 credits** per call.",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "job_id",
+            "name": "slug",
             "in": "query",
-            "required": true,
-            "description": "LinkedIn job ID as a numeric string, or a linkedin.com/jobs/view/ URL.",
+            "required": false,
+            "description": "The company's slug, the part after /company/ in its LinkedIn URL, e.g. `stripe`. The company page URL is accepted too. A slug can change: prefer `id`. Give `slug` or `id`, not both.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "The company's ID (`org_…`) from a Data company search, a position on a Data profile or a job change. It never changes. Give `id` or `slug`, not both.",
             "schema": {
               "type": "string"
             }
@@ -58914,7 +58950,7 @@
           }
         ],
         "x-credits": 40,
-        "x-group": "Job",
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -58966,20 +59002,121 @@
         "x-stability": "beta"
       }
     },
-    "/v1/linkedin/job/similar": {
+    "/v1/linkedin/data/companies/employees": {
       "get": {
-        "operationId": "linkedin_job_similar",
-        "summary": "Job › Similar",
-        "description": "List similar LinkedIn jobs.\n\n**40 credits** per call.",
+        "operationId": "linkedin_data_companies_employees",
+        "summary": "Data › Companies › Employees",
+        "description": "List a company's current and former employees, filtered by title, location and start date, with the newest starters or latest leavers first. Answers from stored records, not a live page: `updated_at` on each record says how recent it is, and some are months old.\n\n**40 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "job_id",
+            "name": "limit",
             "in": "query",
-            "required": true,
-            "description": "LinkedIn job ID as a numeric string, or a linkedin.com/jobs/view/ URL.",
+            "required": false,
+            "description": "Results per page, 1 to 50. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "slug",
+            "in": "query",
+            "required": false,
+            "description": "The company's slug, the part after /company/ in its LinkedIn URL, e.g. `openai`. The company page URL is accepted too. A slug can change: prefer `company_id`. Give `slug` or `company_id`, not both.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": false,
+            "description": "The company's ID (`org_…`) from a Data company lookup or search, or from a position on a Data profile. It never changes. Give `company_id` or `slug`, not both.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "current_only",
+            "in": "query",
+            "required": false,
+            "description": "`true`: only people who work there now. `false` (the default): former employees too.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "description": "Words from a job title held there, e.g. `software engineer` matches `Senior Software Engineer`. Partial match, any case, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "geo_country_code",
+            "in": "query",
+            "required": false,
+            "description": "Country the person lives in now, as a two-letter ISO code, e.g. `GB` or `US`. Any case.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "geo_city",
+            "in": "query",
+            "required": false,
+            "description": "City the person lives in now, e.g. `London`. Partial match, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_year",
+            "in": "query",
+            "required": false,
+            "description": "People who started there in this year, from 1900 to this year.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2026
+            }
+          },
+          {
+            "name": "start_month",
+            "in": "query",
+            "required": false,
+            "description": "With `start_year`: people who started in this month of it, 1 to 12.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "`newest`: the most recent starters first. `oldest`: the longest-serving first. `recently_left`: the most recent leavers first (needs `current_only=false`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest",
+                "recently_left"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
             "schema": {
               "type": "string"
             }
@@ -58998,7 +59135,7 @@
           }
         ],
         "x-credits": 40,
-        "x-group": "Job",
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -59146,25 +59283,73 @@
         "x-stability": "stable"
       }
     },
-    "/v1/linkedin/jobs/batch": {
+    "/v1/linkedin/data/companies/headcount": {
       "get": {
-        "operationId": "linkedin_jobs_batch",
-        "summary": "Jobs › Batch",
-        "description": "Get LinkedIn jobs by URL.\n\n**Metered: 40–1880 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.",
+        "operationId": "linkedin_data_companies_headcount",
+        "summary": "Data › Companies › Headcount",
+        "description": "Get a company's monthly headcount, hires and departures since 2010, in total or split by department, seniority or country. Answers from stored data, not a live page.\n\n**40 credits** per call.",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "url",
+            "name": "id",
             "in": "query",
-            "required": true,
-            "description": "Full LinkedIn job posting URL. Must include `/jobs/view/`. Separate several `url` values with commas.",
+            "required": false,
+            "description": "The organization's permanent Data identifier, `org_…`, as the Data company lookup and the other workforce endpoints return it. Prefer it to `slug`: it never changes.",
             "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "in": "query",
+            "required": false,
+            "description": "The organization's LinkedIn slug, such as `openai` for linkedin.com/company/openai. A company page URL is accepted. Slugs can change; `id` doesn't.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "required": false,
+            "description": "How to split the series: `total` (the default: one group, `all`), `department`, `seniority` or `country` (where people live). Each split returns one group per key.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "total",
+                "department",
+                "seniority",
+                "country"
+              ]
+            }
+          },
+          {
+            "name": "keys",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated keys to return, only with `by=department`, `by=seniority` or `by=country`; omit for all of them. Departments: `engineering`, `research_science`, `data_ml`, `product`, `design`, `it_security`, `sales`, `marketing`, `customer_success_support`, `consulting_services`, `operations`, `finance`, `legal`, `people_hr`, `education`, `healthcare`, `retail_hospitality`, `skilled_trades_manufacturing`, `other`, `unclassified`. Seniority levels: `intern`, `junior`, `mid`, `senior_ic`, `manager`, `director`, `vp`, `c_suite`, `unclassified`. Countries (up to 50): 2-letter country codes such as `US`, plus `other` and `unclassified`. Any case.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "First month, `YYYY-MM`, 2010-01 or later. Defaults to 23 months before `to`, giving 24 months.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Last month, `YYYY-MM`, up to the current month. Defaults to the current month, which is partial.",
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -59180,11 +59365,8 @@
             }
           }
         ],
-        "x-credits": {
-          "min": 40,
-          "max": 1880
-        },
-        "x-group": "Jobs",
+        "x-credits": 40,
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -59352,20 +59534,140 @@
         "x-stability": "stable"
       }
     },
-    "/v1/linkedin/locations/search": {
+    "/v1/linkedin/data/companies/search": {
       "get": {
-        "operationId": "linkedin_locations_search",
-        "summary": "Locations › Search",
-        "description": "Search LinkedIn locations by name to get the geo IDs search filters take.\n\n**20 credits** per call.",
+        "operationId": "linkedin_data_companies_search",
+        "summary": "Data › Companies › Search",
+        "description": "Search stored LinkedIn companies by name or website, filtered by size, followers, industry, headquarters and founding year. Answers from stored records, not a live page: `updated_at` on each record says how recent it is, and some are months old.\n\n**40 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "keyword",
+            "name": "limit",
             "in": "query",
-            "required": true,
-            "description": "A place name, e.g. `London`, `New York` or `Bavaria`. Write it out: `UK` may match Ukraine.",
+            "required": false,
+            "description": "Results per page, 1 to 50. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "description": "Words from the company's name, e.g. `stripe`. Partial match, at least 3 characters. `name` or `website` is required.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "required": false,
+            "description": "Words from the company's website address, e.g. `stripe.com`. Partial match, at least 3 characters. `name` or `website` is required.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "staff_count_min",
+            "in": "query",
+            "required": false,
+            "description": "At least this many employees on LinkedIn.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "staff_count_max",
+            "in": "query",
+            "required": false,
+            "description": "At most this many employees on LinkedIn. Must be greater than `staff_count_min` when both are set.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "follower_count_min",
+            "in": "query",
+            "required": false,
+            "description": "At least this many followers on the company's LinkedIn page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "follower_count_max",
+            "in": "query",
+            "required": false,
+            "description": "At most this many followers. Must be greater than `follower_count_min` when both are set.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "industries",
+            "in": "query",
+            "required": false,
+            "description": "Words from the company's industry in LinkedIn's original list, e.g. `Computer Software` or `Banking`. Partial match, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "industries_v2",
+            "in": "query",
+            "required": false,
+            "description": "Words from the company's industry in LinkedIn's current list, e.g. `Technology, Information and Internet`. Partial match, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hq_city",
+            "in": "query",
+            "required": false,
+            "description": "City of the company's headquarters, e.g. `London`. Partial match, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hq_country_code",
+            "in": "query",
+            "required": false,
+            "description": "Country of the company's headquarters, as a two-letter ISO code, e.g. `GB`. Any case.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "founded",
+            "in": "query",
+            "required": false,
+            "description": "Year the company was founded, matched exactly, e.g. `2010`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2026
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
             "schema": {
               "type": "string"
             }
@@ -59383,8 +59685,8 @@
             }
           }
         ],
-        "x-credits": 20,
-        "x-group": "Locations",
+        "x-credits": 40,
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -59608,118 +59910,128 @@
         "x-stability": "stable"
       }
     },
-    "/v1/linkedin/organization/insights": {
+    "/v1/linkedin/data/companies/talent-flows": {
       "get": {
-        "operationId": "linkedin_organization_insights",
-        "summary": "Organization › Insights",
-        "description": "Get where a LinkedIn organization's employees live, studied and work, with counts.\n\n**80 credits** per call.",
+        "operationId": "linkedin_data_companies_talent_flows",
+        "summary": "Data › Companies › Talent Flows",
+        "description": "List the companies a company's people moved to after leaving, or came from before joining, ranked by the number of people. Answers from stored data, not a live page.\n\n**40 credits** per call.",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "organization_id",
+            "name": "id",
             "in": "query",
-            "required": true,
-            "description": "Numeric LinkedIn organization ID.",
+            "required": false,
+            "description": "The organization's permanent Data identifier, `org_…`, as the Data company lookup and the other workforce endpoints return it. Prefer it to `slug`: it never changes.",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "dry_run",
+            "name": "slug",
             "in": "query",
             "required": false,
-            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "description": "The organization's LinkedIn slug, such as `openai` for linkedin.com/company/openai. A company page URL is accepted. Slugs can change; `id` doesn't.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "description": "`out` (the default): where people went after leaving. `in`: where people came from before joining.",
             "schema": {
               "type": "string",
               "enum": [
-                "1"
+                "out",
+                "in"
               ]
             }
-          }
-        ],
-        "x-credits": 80,
-        "x-group": "Organization",
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/Envelope2"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ConventionsData"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "402": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "x-stability": "beta"
-      }
-    },
-    "/v1/linkedin/profile/posted-jobs": {
-      "get": {
-        "operationId": "linkedin_profile_posted_jobs",
-        "summary": "Profile › Posted Jobs",
-        "description": "Returns the jobs a LinkedIn member has posted, each with job id, title, hiring company, location, and posting date.\n\nUse it when you have a person's profile URL and want the roles they listed, not every opening at their employer.\n\n**50 credits** per call.",
-        "tags": [
-          "linkedin"
-        ],
-        "parameters": [
-          {
-            "name": "url",
-            "in": "query",
-            "required": true,
-            "description": "Full URL of the LinkedIn profile whose posted jobs to list.",
-            "schema": {
-              "type": "string",
-              "example": "https://www.linkedin.com/in/jipeng-han/"
-            }
           },
           {
-            "name": "max_age_s",
+            "name": "from_year",
             "in": "query",
             "required": false,
-            "description": "The oldest cached copy you accept, in seconds. A copy that old or younger is served, with its age in `age_s` and the `X-Cache-Age` header. Without it a copy up to 120 seconds old is served. A lower value fetches fresh (billed) when the copy is older, and 0 always fetches live, like `Cache-Control: no-cache`.",
+            "description": "First year counted, 2010 or later. Defaults to two years before `to_year`. A move counts in the year the person started at the new organization.",
             "schema": {
               "type": "integer",
-              "minimum": 0,
-              "maximum": 120
+              "minimum": 2010,
+              "maximum": 9999
+            }
+          },
+          {
+            "name": "to_year",
+            "in": "query",
+            "required": false,
+            "description": "Last year counted, up to the current year, which is partial. Defaults to the current year.",
+            "schema": {
+              "type": "integer",
+              "minimum": 2010,
+              "maximum": 9999
+            }
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "required": false,
+            "description": "Only people whose last role at the organization they left was in this department: `engineering`, `research_science`, `data_ml`, `product`, `design`, `it_security`, `sales`, `marketing`, `customer_success_support`, `consulting_services`, `operations`, `finance`, `legal`, `people_hr`, `education`, `healthcare`, `retail_hospitality`, `skilled_trades_manufacturing`, `other`, `unclassified`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "engineering",
+                "research_science",
+                "data_ml",
+                "product",
+                "design",
+                "it_security",
+                "sales",
+                "marketing",
+                "customer_success_support",
+                "consulting_services",
+                "operations",
+                "finance",
+                "legal",
+                "people_hr",
+                "education",
+                "healthcare",
+                "retail_hospitality",
+                "skilled_trades_manufacturing",
+                "other",
+                "unclassified"
+              ]
+            }
+          },
+          {
+            "name": "seniority",
+            "in": "query",
+            "required": false,
+            "description": "Only people whose last role at the organization they left was at this level: `intern`, `junior`, `mid`, `senior_ic`, `manager`, `director`, `vp`, `c_suite`, `unclassified`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "intern",
+                "junior",
+                "mid",
+                "senior_ic",
+                "manager",
+                "director",
+                "vp",
+                "c_suite",
+                "unclassified"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many organizations to return, 1–50.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
             }
           },
           {
@@ -59735,8 +60047,8 @@
             }
           }
         ],
-        "x-credits": 50,
-        "x-group": "Profile",
+        "x-credits": 40,
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -59893,20 +60205,29 @@
         "x-stability": "stable"
       }
     },
-    "/v1/linkedin/organizations/resolve": {
+    "/v1/linkedin/data/companies/workforce": {
       "get": {
-        "operationId": "linkedin_organizations_resolve",
-        "summary": "Organizations › Resolve",
-        "description": "Resolve a LinkedIn organization slug to an organization id.\n\n**40 credits** per call.",
+        "operationId": "linkedin_data_companies_workforce",
+        "summary": "Data › Companies › Workforce",
+        "description": "Get a company's workforce metrics: size, 12-month growth, hires, departures, attrition, a layoff signal, retention, promotions, talent movement, and the education, experience and AI skills of its staff. Answers from stored data, not a live page.\n\n**40 credits** per call.",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "The organization's permanent Data identifier, `org_…`, as the Data company lookup and the other workforce endpoints return it. Prefer it to `slug`: it never changes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "slug",
             "in": "query",
-            "required": true,
-            "description": "LinkedIn organization slug. Not a person handle.",
+            "required": false,
+            "description": "The organization's LinkedIn slug, such as `openai` for linkedin.com/company/openai. A company page URL is accepted. Slugs can change; `id` doesn't.",
             "schema": {
               "type": "string"
             }
@@ -59925,100 +60246,7 @@
           }
         ],
         "x-credits": 40,
-        "x-group": "Organizations",
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/Envelope2"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ConventionsData"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "402": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "x-stability": "beta"
-      }
-    },
-    "/v1/linkedin/people/reactions": {
-      "get": {
-        "operationId": "linkedin_people_reactions",
-        "summary": "People › Reactions",
-        "description": "List the posts a LinkedIn person reacted to, with each reaction.\n\n**80 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
-        "tags": [
-          "linkedin"
-        ],
-        "parameters": [
-          {
-            "name": "entity_id",
-            "in": "query",
-            "required": true,
-            "description": "LinkedIn person entity ID. Not a vanity handle.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "dry_run",
-            "in": "query",
-            "required": false,
-            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "1"
-              ]
-            }
-          }
-        ],
-        "x-credits": 80,
-        "x-group": "People",
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -60310,20 +60538,20 @@
         "x-stability": "stable"
       }
     },
-    "/v1/linkedin/people/resolve": {
+    "/v1/linkedin/data/institutions": {
       "get": {
-        "operationId": "linkedin_people_resolve",
-        "summary": "People › Resolve",
-        "description": "Resolve a LinkedIn handle to a person entity id.\n\n**40 credits** per call.",
+        "operationId": "linkedin_data_institutions",
+        "summary": "Data › Institutions",
+        "description": "Get a LinkedIn school or university by its normalized name. Answers from stored data, not a live page.\n\n**40 credits** per call.",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "handle",
+            "name": "normalized_name",
             "in": "query",
             "required": true,
-            "description": "LinkedIn profile handle. Not an organization slug. A /in/{handle} URL is accepted.",
+            "description": "The institution's normalized name: its name in lower case, e.g. `stanford university`. Matched exactly, so `stanford` and `stanford university` are different records: take it from an institution search. Required.",
             "schema": {
               "type": "string"
             }
@@ -60342,7 +60570,7 @@
           }
         ],
         "x-credits": 40,
-        "x-group": "People",
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -60538,25 +60766,154 @@
         "x-stability": "stable"
       }
     },
-    "/v1/linkedin/profiles/batch": {
+    "/v1/linkedin/data/institutions/alumni": {
       "get": {
-        "operationId": "linkedin_profiles_batch",
-        "summary": "Profiles › Batch",
-        "description": "Get LinkedIn person profiles by URL.\n\n**Metered: 80–3120 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.",
+        "operationId": "linkedin_data_institutions_alumni",
+        "summary": "Data › Institutions › Alumni",
+        "description": "List a school's alumni and current students, filtered by degree, field of study, years and location. Answers from stored records, not a live page: `updated_at` on each record says how recent it is, and some are months old.\n\n**40 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "url",
+            "name": "limit",
             "in": "query",
-            "required": true,
-            "description": "LinkedIn profile URL, vanity handle, `@handle`, or `in/{handle}` path. Separate several `url` values with commas.",
+            "required": false,
+            "description": "Results per page, 1 to 50. Default 20.",
             "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "institution_id",
+            "in": "query",
+            "required": false,
+            "description": "The institution's ID (`inst_…`) from an institution search or a profile's education. Prefer it to `normalized_name`, which can match a different record than you expect. Give `institution_id` or `normalized_name`, not both.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "normalized_name",
+            "in": "query",
+            "required": false,
+            "description": "The institution's normalized name: its name in lower case, e.g. `stanford university`. Matched exactly, so `stanford` and `stanford university` are different records: take it from an institution search. Give `normalized_name` or `institution_id`, not both.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "current_only",
+            "in": "query",
+            "required": false,
+            "description": "`true`: only current students, with no end year or one still to come. `false` (the default): alumni too.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "degree",
+            "in": "query",
+            "required": false,
+            "description": "Words from the degree, e.g. `Master` matches `Master of Science`. Partial match, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "field_of_study",
+            "in": "query",
+            "required": false,
+            "description": "Words from the field of study, e.g. `Computer` matches `Computer Science`. Partial match, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "geo_city",
+            "in": "query",
+            "required": false,
+            "description": "City the person lives in now, e.g. `London`. Partial match, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "geo_country_code",
+            "in": "query",
+            "required": false,
+            "description": "Country the person lives in now, as a two-letter ISO code, e.g. `GB` or `US`. Any case.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_year_min",
+            "in": "query",
+            "required": false,
+            "description": "Started in this year or later, from 1900 to 10 years from now.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2036
+            }
+          },
+          {
+            "name": "start_year_max",
+            "in": "query",
+            "required": false,
+            "description": "Started in this year or earlier, from 1900 to 10 years from now.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2036
+            }
+          },
+          {
+            "name": "end_year_min",
+            "in": "query",
+            "required": false,
+            "description": "Finished in this year or later, from 1900 to 10 years from now.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2036
+            }
+          },
+          {
+            "name": "end_year_max",
+            "in": "query",
+            "required": false,
+            "description": "Finished in this year or earlier, from 1900 to 10 years from now.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2036
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "`newest`: the latest starters first. `oldest`: the earliest starters first. `recently_graduated`: the latest to finish first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest",
+                "recently_graduated"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -60572,11 +60929,8 @@
             }
           }
         ],
-        "x-credits": {
-          "min": 80,
-          "max": 3120
-        },
-        "x-group": "Profiles",
+        "x-credits": 40,
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -60754,29 +61108,40 @@
         "x-stability": "stable"
       }
     },
-    "/v1/linkedin/profiles/contact": {
+    "/v1/linkedin/data/institutions/search": {
       "get": {
-        "operationId": "linkedin_profiles_contact",
-        "summary": "Profiles › Contact",
-        "description": "Get the websites and profile links a LinkedIn person lists publicly.\n\n**80 credits** per call.",
+        "operationId": "linkedin_data_institutions_search",
+        "summary": "Data › Institutions › Search",
+        "description": "Search LinkedIn schools and universities by name, for the IDs and names the institution, alumni and people search routes take. Answers from stored data, not a live page.\n\n**40 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "handle",
+            "name": "name",
             "in": "query",
-            "required": false,
-            "description": "LinkedIn profile handle. Not an organization slug. A /in/{handle} URL is accepted.",
+            "required": true,
+            "description": "Words from the institution's name, e.g. `stanford`. Partial match, at least 3 characters. Each result's `normalized_name` and `id` work with the institution, alumni and people search routes.",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "entity_id",
+            "name": "limit",
             "in": "query",
             "required": false,
-            "description": "LinkedIn person entity ID. Opaque; often ACo…. Not a vanity handle.",
+            "description": "Results per page, 1 to 50. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
             "schema": {
               "type": "string"
             }
@@ -60794,8 +61159,8 @@
             }
           }
         ],
-        "x-credits": 80,
-        "x-group": "Profiles",
+        "x-credits": 40,
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -60847,20 +61212,92 @@
         "x-stability": "beta"
       }
     },
-    "/v1/linkedin/profiles/email": {
+    "/v1/linkedin/data/job-changes/search": {
       "get": {
-        "operationId": "linkedin_profiles_email",
-        "summary": "Profiles › Email",
-        "description": "Find a person's work email from their LinkedIn profile URL.\n\n**260 credits** per call.",
+        "operationId": "linkedin_data_job_changes_search",
+        "summary": "Data › Job Changes › Search",
+        "description": "Search people who recently joined, left or changed title at a company, freshest first. Answers from stored data, not a live page.\n\n**40 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "url",
+            "name": "limit",
             "in": "query",
-            "required": true,
-            "description": "LinkedIn profile URL, e.g. https://www.linkedin.com/in/satyanadella, or the bare profile handle. Company, school and job URLs are refused.",
+            "required": false,
+            "description": "Results per page, 1 to 50. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "event_type",
+            "in": "query",
+            "required": false,
+            "description": "`joined`: started at a new employer. `left`: no longer at an employer. `title_change`: a new title at the same employer. Omit for all three.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "joined",
+                "left",
+                "title_change"
+              ]
+            }
+          },
+          {
+            "name": "organization_ids",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated company IDs (`org_…`), up to 50: changes at any of them. A Data company lookup or search gives a company's ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "geo_city",
+            "in": "query",
+            "required": false,
+            "description": "City the person lives in now, e.g. `London`. Partial match, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "geo_country_code",
+            "in": "query",
+            "required": false,
+            "description": "Country the person lives in now, as a two-letter ISO code, e.g. `GB` or `US`. Any case.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "description": "Words from the new job title, e.g. `engineer`. At least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days_ago",
+            "in": "query",
+            "required": false,
+            "description": "Only changes seen in the last this many days, 1 to 365. Omit to search every change.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
             "schema": {
               "type": "string"
             }
@@ -60878,8 +61315,522 @@
             }
           }
         ],
-        "x-credits": 260,
-        "x-group": "Profiles",
+        "x-credits": 40,
+        "x-group": "Data",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
+    "/v1/linkedin/data/people/search": {
+      "get": {
+        "operationId": "linkedin_data_people_search",
+        "summary": "Data › People › Search",
+        "description": "Search stored LinkedIn profiles with over 40 filters: title, company, skills, education, tenure and recent job changes. Answers from stored records, not a live page: `updated_at` on each record says how recent it is, and some are months old.\n\n**40 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Results per page, 1 to 50. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "first_name",
+            "in": "query",
+            "required": false,
+            "description": "First name. Any case; matches the start of a name and forgives typos (`joh` finds John and Johanna, `jhon` finds John). At least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "last_name",
+            "in": "query",
+            "required": false,
+            "description": "Last name, matched like `first_name`. At least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "headline",
+            "in": "query",
+            "required": false,
+            "description": "Words from the headline under the person's name, e.g. `VP Marketing` or `founder`. Partial match that forgives typos, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "summary",
+            "in": "query",
+            "required": false,
+            "description": "Words from the profile's About section, e.g. `angel investor` or `open to advising`. Partial match that forgives typos, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "geo_city",
+            "in": "query",
+            "required": false,
+            "description": "City the person lives in now, e.g. `London`. Partial match that forgives typos, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "description": "Words from a job title, e.g. `account executive` or `cto`. Partial match that forgives typos, at least 3 characters. Looks at every position the person has held, or only current ones with `current_only=true`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "geo_country_code",
+            "in": "query",
+            "required": false,
+            "description": "Country the person lives in now, as a two-letter ISO code, e.g. `GB` or `US`. Any case.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "is_creator",
+            "in": "query",
+            "required": false,
+            "description": "`true`: only people LinkedIn marks as content creators.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "is_premium",
+            "in": "query",
+            "required": false,
+            "description": "`true`: only people with LinkedIn Premium.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "primary_language",
+            "in": "query",
+            "required": false,
+            "description": "The profile's primary language by name, e.g. `English` or `Spanish`. Exact match, any case. To match any language a person speaks, use `speaks_language`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skills",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated skills in lower case, with hyphens for spaces, e.g. `python,machine-learning`. Up to 100. Matches people with any of them; `skills_match=all` needs every one. A skill search gives each skill's `normalized_name`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skills_match",
+            "in": "query",
+            "required": false,
+            "description": "How `skills` combine: `any` (the default) needs at least one, `all` needs every one.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "any",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "organization_slugs",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated company slugs, the part after /company/ in a company's LinkedIn URL, e.g. `google,openai`. Up to 20. Matches people who work or worked at any of them. Looks at every position the person has held, or only current ones with `current_only=true`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "current_only",
+            "in": "query",
+            "required": false,
+            "description": "`true`: `title`, `organization_slugs`, `company_size_min`, `company_size_max`, `industry`, `description` and the `exclude…` filters look only at the positions people hold now. `false` (the default): at every position they have held.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "institution_ids",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated institution IDs (`inst_…`) from an institution search or a profile's education, up to 20. Matches people who studied at any of them.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "certifications",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated certification names, e.g. `AWS,PMP`. Up to 20, each at least 3 characters. Partial match.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "certification_authority",
+            "in": "query",
+            "required": false,
+            "description": "Who issued a certification, e.g. `Microsoft` or `PMI`. Partial match, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "last_change_within_days",
+            "in": "query",
+            "required": false,
+            "description": "People whose latest career move (a new employer, a departure or a new title) was seen in the last this many days, 1 to 3650.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          },
+          {
+            "name": "last_change_type",
+            "in": "query",
+            "required": false,
+            "description": "The kind of latest career move: `joined` a new employer, `left` one, or `title_change` at the same employer. Use with `last_change_within_days`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "joined",
+                "left",
+                "title_change"
+              ]
+            }
+          },
+          {
+            "name": "tenure_min_years",
+            "in": "query",
+            "required": false,
+            "description": "At their current employer for at least this many years, 0 to 60.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60
+            }
+          },
+          {
+            "name": "tenure_max_years",
+            "in": "query",
+            "required": false,
+            "description": "At their current employer for at most this many years, 0 to 60: `1` finds people who joined in the last year.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60
+            }
+          },
+          {
+            "name": "company_count_min",
+            "in": "query",
+            "required": false,
+            "description": "Has worked for at least this many employers, 1 to 100.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "company_count_max",
+            "in": "query",
+            "required": false,
+            "description": "Has worked for at most this many employers, 1 to 100: `1` finds people who have only had one.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "current_company_count_min",
+            "in": "query",
+            "required": false,
+            "description": "Holds at least this many positions at once, 1 to 50: `2` finds advisers, board members and people with a second job.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "is_boomerang",
+            "in": "query",
+            "required": false,
+            "description": "`true`: only people who left an employer and later went back to it.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "education_level",
+            "in": "query",
+            "required": false,
+            "description": "Highest level of education: `phd`, `master`, `bachelor` or `associate`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phd",
+                "master",
+                "bachelor",
+                "associate"
+              ]
+            }
+          },
+          {
+            "name": "degree",
+            "in": "query",
+            "required": false,
+            "description": "Words from a degree, e.g. `MBA` or `Computer Science`. Partial match that forgives typos, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "field_of_study",
+            "in": "query",
+            "required": false,
+            "description": "Words from a field of study, e.g. `machine learning` or `law`. Partial match that forgives typos, at least 3 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skill_count_min",
+            "in": "query",
+            "required": false,
+            "description": "Lists at least this many skills on the profile, 0 to 500.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "skill_count_max",
+            "in": "query",
+            "required": false,
+            "description": "Lists at most this many skills on the profile, 0 to 500.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "speaks_language",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated languages by name, e.g. `spanish,portuguese`. Up to 20. Matches people who list any of them, not only as their primary language.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "follower_count_min",
+            "in": "query",
+            "required": false,
+            "description": "At least this many LinkedIn followers. It narrows a search, so pair it with another filter such as `title`, `skills`, `geo_country_code` or `organization_slugs`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "company_size_min",
+            "in": "query",
+            "required": false,
+            "description": "Has worked at a company with at least this many employees. Looks at every position the person has held, or only current ones with `current_only=true`. It narrows a search, so pair it with another filter such as `title`, `skills`, `geo_country_code` or `organization_slugs`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "company_size_max",
+            "in": "query",
+            "required": false,
+            "description": "Has worked at a company with at most this many employees. Looks at every position the person has held, or only current ones with `current_only=true`. It narrows a search, so pair it with another filter such as `title`, `skills`, `geo_country_code` or `organization_slugs`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "industry",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated industries, e.g. `financial services,media`. Up to 20, each at least 3 characters, partial match. Matches people who have worked in any of them. Looks at every position the person has held, or only current ones with `current_only=true`. It narrows a search, so pair it with another filter such as `title`, `skills`, `geo_country_code` or `organization_slugs`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "experience_min_years",
+            "in": "query",
+            "required": false,
+            "description": "At least this many years of work in all, summed across every position, 1 to 60. It narrows a search, so pair it with another filter such as `title`, `skills`, `geo_country_code` or `organization_slugs`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          {
+            "name": "function",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated words for one job function, e.g. `bdr,business development`: titles worded differently count as the same function. Up to 20, each at least 3 characters. Needs `function_min_years`. It narrows a search, so pair it with another filter such as `title`, `skills`, `geo_country_code` or `organization_slugs`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "function_min_years",
+            "in": "query",
+            "required": false,
+            "description": "Years spent in the `function`, summed across matching positions, 1 to 60. Required with `function`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "required": false,
+            "description": "Words from what people wrote about their roles, e.g. `outbound prospecting` or `series A fundraising`. At least 3 characters. Looks at every position the person has held, or only current ones with `current_only=true`. It narrows a search, so pair it with another filter such as `title`, `skills`, `geo_country_code` or `organization_slugs`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_titles",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated title words to leave out, e.g. `intern,assistant`: anyone whose positions match is dropped. Up to 20, each at least 3 characters. Looks at every position the person has held, or only current ones with `current_only=true`. It narrows a search, so pair it with another filter such as `title`, `skills`, `geo_country_code` or `organization_slugs`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_organization_slugs",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated company slugs to leave out: anyone who has worked at one is dropped. Up to 20. Looks at every position the person has held, or only current ones with `current_only=true`. It narrows a search, so pair it with another filter such as `title`, `skills`, `geo_country_code` or `organization_slugs`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_industries",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated industries to leave out, e.g. `staffing,recruiting`: anyone who has worked in one is dropped. Up to 20, each at least 3 characters. Looks at every position the person has held, or only current ones with `current_only=true`. It narrows a search, so pair it with another filter such as `title`, `skills`, `geo_country_code` or `organization_slugs`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 40,
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -60976,99 +61927,6 @@
         ],
         "x-credits": 50,
         "x-group": "Profile",
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/Envelope2"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ConventionsData"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "402": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "x-stability": "beta"
-      }
-    },
-    "/v1/linkedin/profiles/featured": {
-      "get": {
-        "operationId": "linkedin_profiles_featured",
-        "summary": "Profiles › Featured",
-        "description": "Get up to 5 items a LinkedIn person features on their profile.\n\n**80 credits** per call.",
-        "tags": [
-          "linkedin"
-        ],
-        "parameters": [
-          {
-            "name": "handle",
-            "in": "query",
-            "required": false,
-            "description": "LinkedIn profile handle. Not an organization slug. A /in/{handle} URL is accepted.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "entity_id",
-            "in": "query",
-            "required": false,
-            "description": "LinkedIn person entity ID. Opaque; often ACo…. Not a vanity handle.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "dry_run",
-            "in": "query",
-            "required": false,
-            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "1"
-              ]
-            }
-          }
-        ],
-        "x-credits": 80,
-        "x-group": "Profiles",
         "responses": {
           "200": {
             "description": "Success.",
@@ -61225,20 +62083,29 @@
         "x-stability": "stable"
       }
     },
-    "/v1/linkedin/profiles/phones": {
+    "/v1/linkedin/data/profiles": {
       "get": {
-        "operationId": "linkedin_profiles_phones",
-        "summary": "Profiles › Phones",
-        "description": "Find a person's phone numbers from their LinkedIn profile URL.\n\n**380 credits** per call.",
+        "operationId": "linkedin_data_profiles",
+        "summary": "Data › Profiles",
+        "description": "Get a stored LinkedIn profile by handle or permanent person ID (prsn_…), with positions, education and skills. Answers from stored records, not a live page: `updated_at` on each record says how recent it is, and some are months old.\n\n**40 credits** per call.",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "url",
+            "name": "handle",
             "in": "query",
-            "required": true,
-            "description": "LinkedIn profile URL, e.g. https://www.linkedin.com/in/satyanadella, or the bare profile handle. Company, school and job URLs are refused.",
+            "required": false,
+            "description": "The person's LinkedIn handle, the part after /in/ in their profile URL, e.g. `ryanroslansky`. A /in/{handle} URL is accepted. A handle can change: prefer `id`. Give `handle` or `id`, not both.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "The person's ID (`prsn_…`) from any Data record: a search, an employee list, alumni or a job change. It never changes. Give `id` or `handle`, not both.",
             "schema": {
               "type": "string"
             }
@@ -61256,8 +62123,8 @@
             }
           }
         ],
-        "x-credits": 380,
-        "x-group": "Profiles",
+        "x-credits": 40,
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -61414,22 +62281,117 @@
         "x-stability": "beta"
       }
     },
-    "/v1/linkedin/schools/search": {
+    "/v1/linkedin/data/skill": {
       "get": {
-        "operationId": "linkedin_schools_search",
-        "summary": "Schools › Search",
-        "description": "Search LinkedIn schools by name.\n\n**40 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "operationId": "linkedin_data_skill",
+        "summary": "Data › Skill",
+        "description": "Get a LinkedIn skill by its ID (skl_…). Answers from stored data, not a live page.\n\n**20 credits** per call.",
         "tags": [
           "linkedin"
         ],
         "parameters": [
           {
-            "name": "keyword",
+            "name": "id",
             "in": "query",
             "required": true,
-            "description": "Words from the school's name, e.g. `stanford` or `london business school`. Up to 100 characters.",
+            "description": "The skill's identifier (`skl_…`), from a skill search or a skill on a profile.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 20,
+        "x-group": "Data",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
+    "/v1/linkedin/data/skills/search": {
+      "get": {
+        "operationId": "linkedin_data_skills_search",
+        "summary": "Data › Skills › Search",
+        "description": "Search LinkedIn skills by name, for the skill names the people search takes. Answers from stored data, not a live page.\n\n**20 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "Words from the skill's name, e.g. `python`. Partial match, at least 3 characters. Each result's `normalized_name` works in the people search's `skills` filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Results per page, 1 to 50. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
             }
           },
           {
@@ -61454,8 +62416,8 @@
             }
           }
         ],
-        "x-credits": 40,
-        "x-group": "Schools",
+        "x-credits": 20,
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -61633,6 +62595,112 @@
         "x-stability": "beta"
       }
     },
+    "/v1/linkedin/data/workforce/companies": {
+      "get": {
+        "operationId": "linkedin_data_workforce_companies",
+        "summary": "Data › Workforce › Companies",
+        "description": "List the companies that have workforce data, page by page, with the ids the workforce endpoints take. Answers from stored data, not a live page.\n\n**40 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "min_staff",
+            "in": "query",
+            "required": false,
+            "description": "Only organizations with at least this many current employees we see: 10 or more, 50 by default.",
+            "schema": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Organizations per page, 1–10,000. 1,000 by default.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 40,
+        "x-group": "Data",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/linkedin/profile/interests/newsletters": {
       "get": {
         "operationId": "linkedin_profile_interests_newsletters",
@@ -61708,6 +62776,154 @@
         ],
         "x-credits": 50,
         "x-group": "Profile",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
+    "/v1/linkedin/data/workforce/indexes": {
+      "get": {
+        "operationId": "linkedin_data_workforce_indexes",
+        "summary": "Data › Workforce › Indexes",
+        "description": "Get monthly headcount, hires and departures summed over every company in the world, one country or one industry, to benchmark a company against. Answers from stored data, not a live page.\n\n**40 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "Index of organizations headquartered in this country: a 2-letter country code such as `GB`, any case. `list=countries` gives every accepted code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "industry",
+            "in": "query",
+            "required": false,
+            "description": "Index of one industry, by its exact name, such as `Software Development`. `list=industries` gives every accepted name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "list",
+            "in": "query",
+            "required": false,
+            "description": "`countries` or `industries`: returns the values `country` or `industry` accept, in `names`, instead of an index.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "countries",
+                "industries"
+              ]
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "required": false,
+            "description": "How to split the series: `total` (the default: one group, `all`), `department`, `seniority` or `country` (where people live). Each split returns one group per key.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "total",
+                "department",
+                "seniority",
+                "country"
+              ]
+            }
+          },
+          {
+            "name": "keys",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated keys to return, only with `by=department`, `by=seniority` or `by=country`; omit for all of them. Departments: `engineering`, `research_science`, `data_ml`, `product`, `design`, `it_security`, `sales`, `marketing`, `customer_success_support`, `consulting_services`, `operations`, `finance`, `legal`, `people_hr`, `education`, `healthcare`, `retail_hospitality`, `skilled_trades_manufacturing`, `other`, `unclassified`. Seniority levels: `intern`, `junior`, `mid`, `senior_ic`, `manager`, `director`, `vp`, `c_suite`, `unclassified`. Countries (up to 50): 2-letter country codes such as `US`, plus `other` and `unclassified`. Any case.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "First month, `YYYY-MM`, 2010-01 or later. Defaults to 23 months before `to`, giving 24 months.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Last month, `YYYY-MM`, up to the current month. Defaults to the current month, which is partial.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 40,
+        "x-group": "Data",
         "responses": {
           "200": {
             "description": "Success.",
@@ -61855,6 +63071,117 @@
         "x-stability": "beta"
       }
     },
+    "/v1/linkedin/data/workforce/rankings": {
+      "get": {
+        "operationId": "linkedin_data_workforce_rankings",
+        "summary": "Data › Workforce › Rankings",
+        "description": "Get a workforce leaderboard: the fastest-growing or fastest-shrinking companies, layoff spikes, talent magnets or top hirers, worldwide or in one country. Answers from stored data, not a live page.\n\n**40 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "board",
+            "in": "query",
+            "required": true,
+            "description": "The leaderboard. `growing`: fastest headcount growth. `shrinking`: fastest headcount decline. `layoffs`: departures running furthest above the organization's own usual pace. `magnets`: most people won from other organizations last calendar year. `hirers`: most hires over the latest settled 12 months.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "growing",
+                "shrinking",
+                "layoffs",
+                "magnets",
+                "hirers"
+              ]
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "Only organizations headquartered in this country: a 2-letter country code such as `US`, any case. Omit for the worldwide leaderboard.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many organizations to return from rank 1, 1–50.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 40,
+        "x-group": "Data",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/linkedin/profile/position-skills": {
       "get": {
         "operationId": "linkedin_profile_position_skills",
@@ -61900,6 +63227,90 @@
         ],
         "x-credits": 50,
         "x-group": "Profile",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
+    "/v1/linkedin/job/related-views": {
+      "get": {
+        "operationId": "linkedin_job_related_views",
+        "summary": "Job › Related Views",
+        "description": "List related jobs for a LinkedIn job.\n\n**40 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "query",
+            "required": true,
+            "description": "LinkedIn job ID as a numeric string, or a linkedin.com/jobs/view/ URL.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 40,
+        "x-group": "Job",
         "responses": {
           "200": {
             "description": "Success.",
@@ -62047,6 +63458,90 @@
         "x-stability": "beta"
       }
     },
+    "/v1/linkedin/job/similar": {
+      "get": {
+        "operationId": "linkedin_job_similar",
+        "summary": "Job › Similar",
+        "description": "List similar LinkedIn jobs.\n\n**40 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "query",
+            "required": true,
+            "description": "LinkedIn job ID as a numeric string, or a linkedin.com/jobs/view/ URL.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 40,
+        "x-group": "Job",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/linkedin/search/people/by-url": {
       "get": {
         "operationId": "linkedin_search_people_by_url",
@@ -62143,6 +63638,96 @@
         "x-stability": "stable"
       }
     },
+    "/v1/linkedin/jobs/batch": {
+      "get": {
+        "operationId": "linkedin_jobs_batch",
+        "summary": "Jobs › Batch",
+        "description": "Get LinkedIn jobs by URL.\n\n**Metered: 40–1880 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "Full LinkedIn job posting URL. Must include `/jobs/view/`. Separate several `url` values with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 40,
+          "max": 1880
+        },
+        "x-group": "Jobs",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/linkedin/profile/all": {
       "get": {
         "operationId": "linkedin_profile_all",
@@ -62201,6 +63786,90 @@
           "max": 500
         },
         "x-group": "Profile",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
+    "/v1/linkedin/locations/search": {
+      "get": {
+        "operationId": "linkedin_locations_search",
+        "summary": "Locations › Search",
+        "description": "Search LinkedIn locations by name to get the geo IDs search filters take.\n\n**20 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": true,
+            "description": "A place name, e.g. `London`, `New York` or `Bavaria`. Write it out: `UK` may match Ukraine.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 20,
+        "x-group": "Locations",
         "responses": {
           "200": {
             "description": "Success.",
@@ -62348,6 +64017,90 @@
         "x-stability": "beta"
       }
     },
+    "/v1/linkedin/organization/insights": {
+      "get": {
+        "operationId": "linkedin_organization_insights",
+        "summary": "Organization › Insights",
+        "description": "Get where a LinkedIn organization's employees live, studied and work, with counts.\n\n**80 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "query",
+            "required": true,
+            "description": "Numeric LinkedIn organization ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 80,
+        "x-group": "Organization",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/linkedin/profile/with-posts": {
       "get": {
         "operationId": "linkedin_profile_with_posts",
@@ -62393,6 +64146,90 @@
         ],
         "x-credits": 100,
         "x-group": "Profile",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
+    "/v1/linkedin/organizations/resolve": {
+      "get": {
+        "operationId": "linkedin_organizations_resolve",
+        "summary": "Organizations › Resolve",
+        "description": "Resolve a LinkedIn organization slug to an organization id.\n\n**40 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "query",
+            "required": true,
+            "description": "LinkedIn organization slug. Not a person handle.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 40,
+        "x-group": "Organizations",
         "responses": {
           "200": {
             "description": "Success.",
@@ -62540,6 +64377,99 @@
         "x-stability": "beta"
       }
     },
+    "/v1/linkedin/people/reactions": {
+      "get": {
+        "operationId": "linkedin_people_reactions",
+        "summary": "People › Reactions",
+        "description": "List the posts a LinkedIn person reacted to, with each reaction.\n\n**80 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "entity_id",
+            "in": "query",
+            "required": true,
+            "description": "LinkedIn person entity ID. Not a vanity handle.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 80,
+        "x-group": "People",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/linkedin/post": {
       "get": {
         "operationId": "linkedin_post",
@@ -62634,6 +64564,90 @@
           }
         },
         "x-stability": "stable"
+      }
+    },
+    "/v1/linkedin/people/resolve": {
+      "get": {
+        "operationId": "linkedin_people_resolve",
+        "summary": "People › Resolve",
+        "description": "Resolve a LinkedIn handle to a person entity id.\n\n**40 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "query",
+            "required": true,
+            "description": "LinkedIn profile handle. Not an organization slug. A /in/{handle} URL is accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 40,
+        "x-group": "People",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
       }
     },
     "/v1/linkedin/search/people": {
@@ -63068,6 +65082,96 @@
         "x-stability": "stable"
       }
     },
+    "/v1/linkedin/profiles/batch": {
+      "get": {
+        "operationId": "linkedin_profiles_batch",
+        "summary": "Profiles › Batch",
+        "description": "Get LinkedIn person profiles by URL.\n\n**Metered: 80–3120 credits.** We reserve the ceiling when the call starts and charge what it actually used when it finishes.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "LinkedIn profile URL, vanity handle, `@handle`, or `in/{handle}` path. Separate several `url` values with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": {
+          "min": 80,
+          "max": 3120
+        },
+        "x-group": "Profiles",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/linkedin/post/comments": {
       "get": {
         "operationId": "linkedin_post_comments",
@@ -63238,6 +65342,99 @@
         "x-stability": "stable"
       }
     },
+    "/v1/linkedin/profiles/contact": {
+      "get": {
+        "operationId": "linkedin_profiles_contact",
+        "summary": "Profiles › Contact",
+        "description": "Get the websites and profile links a LinkedIn person lists publicly.\n\n**80 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "query",
+            "required": false,
+            "description": "LinkedIn profile handle. Not an organization slug. A /in/{handle} URL is accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "query",
+            "required": false,
+            "description": "LinkedIn person entity ID. Opaque; often ACo…. Not a vanity handle.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 80,
+        "x-group": "Profiles",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/linkedin/profile/posts": {
       "get": {
         "operationId": "linkedin_profile_posts",
@@ -63375,6 +65572,90 @@
         "x-stability": "stable"
       }
     },
+    "/v1/linkedin/profiles/email": {
+      "get": {
+        "operationId": "linkedin_profiles_email",
+        "summary": "Profiles › Email",
+        "description": "Find a person's work email from their LinkedIn profile URL.\n\n**260 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "LinkedIn profile URL, e.g. https://www.linkedin.com/in/satyanadella, or the bare profile handle. Company, school and job URLs are refused.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 260,
+        "x-group": "Profiles",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/linkedin/profile/reactions": {
       "get": {
         "operationId": "linkedin_profile_reactions",
@@ -63496,6 +65777,99 @@
           }
         },
         "x-stability": "stable"
+      }
+    },
+    "/v1/linkedin/profiles/featured": {
+      "get": {
+        "operationId": "linkedin_profiles_featured",
+        "summary": "Profiles › Featured",
+        "description": "Get up to 5 items a LinkedIn person features on their profile.\n\n**80 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "query",
+            "required": false,
+            "description": "LinkedIn profile handle. Not an organization slug. A /in/{handle} URL is accepted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "query",
+            "required": false,
+            "description": "LinkedIn person entity ID. Opaque; often ACo…. Not a vanity handle.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 80,
+        "x-group": "Profiles",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
       }
     },
     "/v1/linkedin/post/reposts": {
@@ -63642,6 +66016,90 @@
         "x-stability": "stable"
       }
     },
+    "/v1/linkedin/profiles/phones": {
+      "get": {
+        "operationId": "linkedin_profiles_phones",
+        "summary": "Profiles › Phones",
+        "description": "Find a person's phone numbers from their LinkedIn profile URL.\n\n**380 credits** per call.",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "LinkedIn profile URL, e.g. https://www.linkedin.com/in/satyanadella, or the bare profile handle. Company, school and job URLs are refused.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 380,
+        "x-group": "Profiles",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
+      }
+    },
     "/v1/linkedin/group/posts": {
       "get": {
         "operationId": "linkedin_group_posts",
@@ -63784,6 +66242,99 @@
           }
         },
         "x-stability": "stable"
+      }
+    },
+    "/v1/linkedin/schools/search": {
+      "get": {
+        "operationId": "linkedin_schools_search",
+        "summary": "Schools › Search",
+        "description": "Search LinkedIn schools by name.\n\n**40 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "linkedin"
+        ],
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": true,
+            "description": "Words from the school's name, e.g. `stanford` or `london business school`. Up to 100 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 40,
+        "x-group": "Schools",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
       }
     },
     "/v1/linkedin/company/affiliated-pages": {
@@ -65975,7 +68526,7 @@
             "name": "experience_level",
             "in": "query",
             "required": false,
-            "description": "Required seniority for the role.",
+            "description": "Required seniority for the role. LinkedIn is not applying this filter at the moment, so a call that sends it is refused with a 400 and not charged.",
             "schema": {
               "type": "string",
               "enum": [
@@ -65992,7 +68543,7 @@
             "name": "job_type",
             "in": "query",
             "required": false,
-            "description": "Contract type for the role.",
+            "description": "Contract type for the role. LinkedIn is not applying this filter at the moment, so a call that sends it is refused with a 400 and not charged.",
             "schema": {
               "type": "string",
               "enum": [
@@ -66010,7 +68561,7 @@
             "name": "remote",
             "in": "query",
             "required": false,
-            "description": "Workplace type: onsite, remote, or hybrid.",
+            "description": "Workplace type: onsite, remote, or hybrid. LinkedIn is not applying this filter at the moment, so jobs of another type, or that state none, are removed from the page: it can hold fewer than 25 jobs and has no `total`. A page with no match while more pages remain is an error that is not charged and names the next page.",
             "schema": {
               "type": "string",
               "enum": [
@@ -66040,6 +68591,16 @@
                 "recent",
                 "relevant"
               ]
+            }
+          },
+          {
+            "name": "geocode",
+            "in": "query",
+            "required": false,
+            "description": "Filter by location: a country name or ISO code (`Brazil`, `BR`), a city or region as LinkedIn names it (`São Paulo, Brazil`), or a geocode id from /v1/linkedin/search/location (`geocode`). Comma-separated for several, up to 10.",
+            "schema": {
+              "type": "string",
+              "example": "United States"
             }
           },
           {
@@ -66187,7 +68748,7 @@
             "name": "experience_level",
             "in": "query",
             "required": false,
-            "description": "Required seniority for the role.",
+            "description": "Required seniority for the role. LinkedIn is not applying this filter at the moment, so a call that sends it is refused with a 400 and not charged.",
             "schema": {
               "type": "string",
               "enum": [
@@ -66204,7 +68765,7 @@
             "name": "job_type",
             "in": "query",
             "required": false,
-            "description": "Contract type for the role.",
+            "description": "Contract type for the role. LinkedIn is not applying this filter at the moment, so a call that sends it is refused with a 400 and not charged.",
             "schema": {
               "type": "string",
               "enum": [
@@ -66222,7 +68783,7 @@
             "name": "remote",
             "in": "query",
             "required": false,
-            "description": "Workplace type: onsite, remote, or hybrid.",
+            "description": "Workplace type: onsite, remote, or hybrid. LinkedIn is not applying this filter at the moment, so jobs of another type, or that state none, are removed from the page: it can hold fewer than 25 jobs and has no `total`. A page with no match while more pages remain is an error that is not charged and names the next page.",
             "schema": {
               "type": "string",
               "enum": [
@@ -66278,7 +68839,7 @@
             "name": "industry_ids",
             "in": "query",
             "required": false,
-            "description": "Comma-separated industry ids from /v1/linkedin/search/industry.",
+            "description": "Comma-separated industry ids from /v1/linkedin/search/industry. LinkedIn is not applying this filter at the moment, so a call that sends it is refused with a 400 and not charged.",
             "schema": {
               "type": "string",
               "example": "4"
@@ -67022,6 +69583,16 @@
             "description": "A LinkedIn company page link; read as the company. Provide at least one of: `company_id`, `url`.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "geocode",
+            "in": "query",
+            "required": false,
+            "description": "Filter by location: a country name or ISO code (`Brazil`, `BR`), a city or region as LinkedIn names it (`São Paulo, Brazil`), or a geocode id from /v1/linkedin/search/location (`geocode`). Comma-separated for several, up to 10.",
+            "schema": {
+              "type": "string",
+              "example": "United States"
             }
           },
           {
@@ -75894,6 +78465,19 @@
             }
           },
           {
+            "name": "list",
+            "in": "query",
+            "required": false,
+            "description": "Which Naver Map list to rank in. `mobile` (the default): the list the Naver Map app shows. `desktop`: the list desktop Naver Map (map.naver.com) shows. They often agree, but restaurant searches such as `맛집` are ordered differently on desktop.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mobile",
+                "desktop"
+              ]
+            }
+          },
+          {
             "name": "latitude",
             "in": "query",
             "required": false,
@@ -80107,6 +82691,112 @@
           }
         },
         "x-stability": "stable"
+      }
+    },
+    "/v1/pinterest/profile/pins": {
+      "get": {
+        "operationId": "pinterest_profile_pins",
+        "summary": "Profile › Pins",
+        "description": "List public pins for a Pinterest profile.\n\n**20 credits** per call.\n\nPaginates by `cursor`: see [Pagination](https://www.insightsocial.app/docs/pagination).",
+        "tags": [
+          "pinterest"
+        ],
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "query",
+            "required": true,
+            "description": "Pinterest username to look up, with or without a leading @, such as `target`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "feed",
+            "in": "query",
+            "required": false,
+            "description": "`profile` (default): the pins on the profile's main grid, the owner's own and the ones they saved. `created`: only the pins on the profile's Created tab.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "profile",
+                "created"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass `pagination.next_cursor` from the previous response to get the next page. Keep the other parameters the same.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 20,
+        "x-group": "Profile",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
       }
     },
     "/v1/pinterest/topics": {
@@ -88414,7 +91104,7 @@
             "name": "trim",
             "in": "query",
             "required": false,
-            "description": "Set to true for a lighter record with fewer fields. This also skips the enrichment pass, so `author.avatar_url`, `content.media_urls`, `flags.spoiler`, `post.url` and the `ext.*` fields are omitted along with the rest of the trimmed leaves.",
+            "description": "Set to true for a lighter record with fewer fields. `content.media_urls`, `flags.spoiler`, `post.url` and the `ext.*` fields are omitted along with the rest of the trimmed leaves.",
             "schema": {
               "type": "boolean"
             }
@@ -88732,7 +91422,7 @@
             "name": "trim",
             "in": "query",
             "required": false,
-            "description": "Set to true for a lighter record with fewer fields. On this endpoint it also skips the extra pass that widens the page, so a trimmed page is usually a few rows shorter. It does not drop `author.avatar_url` or `ext.*` where the first read already carried them. Use it to skip the widening pass, not to strip fields.",
+            "description": "Set to true for a lighter record with fewer fields. On this endpoint it does not change which posts come back.",
             "schema": {
               "type": "boolean"
             }
@@ -89211,7 +91901,7 @@
             "name": "include_body",
             "in": "query",
             "required": false,
-            "description": "Set to true to include each post's body (selftext) on the search page. Link posts have no body, so they are looked up and not charged for.",
+            "description": "Set to true to look up each post's body (selftext) that the page came without. Most pages carry the bodies already, and those cost nothing extra. Link posts have no body and are not charged for.",
             "schema": {
               "type": "boolean"
             }
@@ -89220,7 +91910,7 @@
             "name": "since",
             "in": "query",
             "required": false,
-            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off each page. This list is not in date order, so the walk does not stop at the date: keep following `next_cursor`. A row with no date is kept.",
+            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off the page. With `sort=new` the pages run from newest to oldest (the posts inside one page may not be in exact date order), so the first page with no post on or after the date ends the walk. It comes back empty and is free, `next_cursor` is not returned and `pagination.stopped_at` is `since`. Other `sort` values are not in date order, so there the walk does not stop at the date, and a page left with no rows is free. A row with no date is kept.",
             "schema": {
               "type": "string"
             }
@@ -89927,7 +92617,7 @@
             "name": "include",
             "in": "query",
             "required": false,
-            "description": "Set to `details` (one token only) to fill `author.joined_at`, `author.ext.weekly_active_users`, `author.ext.weekly_contributions`, `author.ext.rules_text` and `author.ext.language` on every row in this one call (a row the details lookup cannot fully answer gets only the creation date and the language, and is still billed).",
+            "description": "Set to `details` (one token only) to fill `author.joined_at`, `author.ext.weekly_active_users`, `author.ext.weekly_contributions` and `author.ext.rules_text` on every row in this one call.",
             "schema": {
               "type": "string",
               "enum": [
@@ -89939,7 +92629,7 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Take the top N communities of the page (1 to 25). It is not a page size: the cursor still advances past the whole page, so rows beyond N are not returned by the next page.",
+            "description": "Take the top N communities of the page (1 to 25). It is not a page size: rows beyond N are left out.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -105896,11 +108586,11 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "Page number, starting at 1. Prefer the universal cursor parameter.",
+            "description": "Page number from 1 to 51. Prefer the universal cursor parameter.",
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 500
+              "maximum": 51
             }
           },
           {
@@ -106053,7 +108743,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "Page number, starting at 1. Prefer the universal cursor parameter.",
+            "description": "Page number, starting at 1. It reads one page only. Page numbers do not continue across the whole category, so a loop over page misses products. To read the whole category, use cursor.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -107522,20 +110212,20 @@
         "x-stability": "stable"
       }
     },
-    "/v1/tiktok/videos/download": {
+    "/v1/tiktok/search/live": {
       "get": {
-        "operationId": "tiktok_videos_download",
-        "summary": "Videos › Download",
-        "description": "Download TikTok video or photo post media.\n\n**140 credits** per call.",
+        "operationId": "tiktok_search_live",
+        "summary": "Search › Live",
+        "description": "Search TikTok live streams by keyword, with each stream's current viewers and likes so far; optionally only streams under a viewer or like ceiling.\n\n**40 credits** per call.",
         "tags": [
           "tiktok"
         ],
         "parameters": [
           {
-            "name": "url",
+            "name": "query",
             "in": "query",
             "required": true,
-            "description": "Link to the video or photo post.",
+            "description": "Keyword to search live streams for.",
             "schema": {
               "type": "string"
             }
@@ -107544,9 +110234,31 @@
             "name": "region",
             "in": "query",
             "required": false,
-            "description": "Optional ISO 3166-1 country code used to route the request when needed.",
+            "description": "Optional ISO 3166-1 country code. Defaults to US. It sets where part of the search runs from (US, CA, BR, MX, AU, ID and PH; other countries search from US), and does not limit results to that country: results lean toward US streams.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "max_viewers",
+            "in": "query",
+            "required": false,
+            "description": "Only return streams with at most this many current viewers.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          {
+            "name": "max_likes",
+            "in": "query",
+            "required": false,
+            "description": "Only return streams with at most this many total likes on the stream so far.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
             }
           },
           {
@@ -107562,8 +110274,8 @@
             }
           }
         ],
-        "x-credits": 140,
-        "x-group": "Videos",
+        "x-credits": 40,
+        "x-group": "Search",
         "responses": {
           "200": {
             "description": "Success.",
@@ -107757,6 +110469,99 @@
           }
         },
         "x-stability": "stable"
+      }
+    },
+    "/v1/tiktok/videos/download": {
+      "get": {
+        "operationId": "tiktok_videos_download",
+        "summary": "Videos › Download",
+        "description": "Download TikTok video or photo post media.\n\n**140 credits** per call.",
+        "tags": [
+          "tiktok"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "Link to the video or photo post.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "description": "Optional ISO 3166-1 country code used to route the request when needed.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to get the price of this call without making it: data.dry_run carries credits_min and credits_max. Nothing is charged.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "x-credits": 140,
+        "x-group": "Videos",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope2"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ConventionsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-stability": "beta"
       }
     },
     "/v1/tiktok/comment": {
@@ -108054,7 +110859,7 @@
             "name": "since",
             "in": "query",
             "required": false,
-            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off each page. This list is not in date order, so the walk does not stop at the date: keep following `next_cursor`. A row with no date is kept.",
+            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off each page. This list is not in date order, so the walk does not stop at the date: keep following `next_cursor`. A row with no date is kept. TikTok ranks this search by relevance, so with a recent date many pages come back empty. To search TikTok's recent videos instead, send `date_posted` as well (for example `yesterday` or `this-week`).",
             "schema": {
               "type": "string"
             }
@@ -109662,7 +112467,7 @@
             "name": "language",
             "in": "query",
             "required": false,
-            "description": "Language of the transcript. 2 letter language code, ie 'en', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh', or 'pcm' for Nigerian Pidgin. Selects the caption track, and is passed to AI transcription of a longer video as the spoken language. Without it, AI transcription detects the language itself and can mistake a less common one for English, so set it when you know the language. If AI transcription of a longer video cannot transcribe the language you set, the request returns 404 RESOURCE_NOT_FOUND with `error.details.reason: language_unsupported` rather than a transcript in another language; retrying returns the same result.",
+            "description": "Language of the transcript. 2 letter language code, ie 'en', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh', or 'pcm' for Nigerian Pidgin. 'zh-Hans' and 'zh-Hant' choose simplified or traditional Chinese, and the other script is never returned in its place. Selects the caption track, and is passed to AI transcription of a longer video as the spoken language. Without it, AI transcription detects the language itself and can mistake a less common one for English, so set it when you know the language. If AI transcription of a longer video cannot transcribe the language you set, the request returns 404 RESOURCE_NOT_FOUND with `error.details.reason: language_unsupported` rather than a transcript in another language; retrying returns the same result.",
             "schema": {
               "type": "string"
             }
@@ -119724,7 +122529,7 @@
             "name": "query",
             "in": "query",
             "required": true,
-            "description": "Keyword or phrase to search tweets for. X operators inside this string narrow the search itself, for example since_time: and until_time: in Unix seconds, from:handle and -from:handle, quoted phrases, min_faves:20, filter:images, filter:videos, -filter:replies and -filter:retweets for originals only, quoted_tweet_id:<id> for posts quoting a post (a sample of them, not all), and conversation_id:<id> for a shallow sample of a thread. A keyword also matches the author's display name and handle, so check post.content.text when you need posts that say it. Quote a multi-word phrase when you want relevance rather than engagement ranking from sort=top",
+            "description": "Keyword or phrase to search tweets for. X operators inside this string narrow the search itself, for example since_time: and until_time: in Unix seconds, from:handle and -from:handle, quoted phrases, min_faves:20, filter:images, filter:videos, -filter:replies and -filter:retweets for originals only, quoted_tweet_id:<id> for posts quoting a post (a sample of them, not all), and conversation_id:<id> for a shallow sample of a thread. A keyword also matches the author's display name and handle, so check post.content.text when you need posts that say it. Quote a multi-word phrase when you want relevance rather than engagement ranking from sort=top. A day typed here with since: or until: is a UTC day, and the until day itself is left out; the until parameter keeps its whole day",
             "schema": {
               "type": "string",
               "example": "nike running shoes"
@@ -120091,7 +122896,7 @@
             "name": "since",
             "in": "query",
             "required": false,
-            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off the page, and the page that reaches one ends the walk: `next_cursor` is not returned and `pagination.stopped_at` is `since`. Sending it sets the newest-first sort shown in this endpoint's sort parameter. If you send another sort, the results keep that ranking and rows before the date are left off each page. The page still costs what a page costs, so you pay for the pages you walk and no more. A row with no date is kept.",
+            "description": "Only rows published on or after this date: YYYY-MM-DD (midnight UTC) or an ISO 8601 timestamp. Rows older than it are left off the page, and the page that reaches one ends the walk: `next_cursor` is not returned and `pagination.stopped_at` is `since`. Sending it sets the newest-first sort shown in this endpoint's sort parameter. If you send another sort, the results keep that ranking and rows before the date are left off each page. The page still costs what a page costs, so you pay for the pages you walk and no more. A row with no date is kept. On this endpoint a date at or before the post itself leaves nothing out, so the default order stays and the walk does not stop at the date. Send `sort=latest` for newest first.",
             "schema": {
               "type": "string"
             }
@@ -138370,6 +141175,19 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 50
+            }
+          },
+          {
+            "name": "resume",
+            "in": "query",
+            "required": false,
+            "description": "Send `true` with a `seen` id to continue this search from where your last call ended, days or weeks later, without reading the earlier pages again, and to leave out every row your account received under that id in the last 180 days, from any search and any of your API keys. The place is kept per account, per `seen` id and per search (the same filters, in any order). Once a search has been read to its end, a further call is free and returns no rows; send `restart` to read it again from page 1, which returns only rows you do not have. A source that fails for a while keeps the place. One call at a time per search: a second one gets a free 409. Send an `Idempotency-Key`, so that a call you have to retry returns the same rows. A `cursor` you send is used as the starting place.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "restart"
+              ]
             }
           },
           {
